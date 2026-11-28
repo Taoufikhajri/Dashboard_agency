@@ -404,7 +404,7 @@ document.addEventListener('click', async e => {
       if (words(p.contenu).length < 150) return toast('Article trop court pour être publié (moins de 150 mots)');
       if (r.score < 55 && !t.classList.contains('confirm')) { t.classList.add('confirm'); t.textContent = `Score ${r.score} % : publier quand même?`; return; }
       p.statut = 'publie'; p.publie_le = p.publie_le || new Date().toISOString();
-      if (await savePost(p, true)) { toast('🚀 Article publié sur /blog/' + p.slug); render(); } else { p.statut = 'brouillon'; }
+      if (await savePost(p, true)) { toast('🚀 Article publié : visible sur /blog/' + p.slug + ' d’ici 1 minute'); render(); } else { p.statut = 'brouillon'; }
     }
     else if (d.spUnpub !== undefined) { const p = cur(); p.statut = 'brouillon'; await savePost(p, true); render(); toast('Article retiré du blog'); }
     else if (d.spDel) {
@@ -433,7 +433,7 @@ document.addEventListener('click', async e => {
       keys.forEach(k => { const el = $('#bs-' + k); if (el) row[k] = el.value.trim() || null; });
       if (row.google_verification) row.google_verification = row.google_verification.replace(/.*content=["']?([^"'>\s]+).*/i, '$1');
       const { data, error } = await sbs().from('blog_settings').upsert(row).select().single(); if (error) throw error;
-      SP.settings = data; render(); toast('Réglages du blog enregistrés ✓ (visibles sur le blog d’ici 5 minutes)');
+      SP.settings = data; render(); toast('Réglages du blog enregistrés ✓ (visibles sur le blog d’ici 1 minute)');
     }
   } catch (err) { toast('⚠ ' + (err.message || err)); }
 });

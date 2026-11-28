@@ -31,7 +31,7 @@ function origin(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
   return `${req.headers['x-forwarded-proto'] || 'https'}://${host}`;
 }
-function out(res, status, type, body, cache = 'public, s-maxage=300, stale-while-revalidate=86400') {
+function out(res, status, type, body, cache = 'public, s-maxage=60, stale-while-revalidate=60') {
   res.statusCode = status;
   res.setHeader('Content-Type', type);
   res.setHeader('Cache-Control', cache);
