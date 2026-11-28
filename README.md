@@ -203,6 +203,21 @@ Aucune configuration : ces deux sections apparaissent dans le menu après la mis
 
 Les chiffres sont des estimations : valide-les toujours avec le client.
 
+## 🔎 SEO et 📝 Blog
+
+**Une seule fois :** Supabase → **SQL Editor** → New query → colle **`supabase-blog.sql`** → **Run**.
+
+**Écrire un article :**
+1. **🔎 SEO & Blog** → **💡 Idées d'articles** → « Proposer 10 sujets » → « Créer le brouillon ».
+2. Vérifie le **mot-clé principal**, puis « ✨ Rédiger avec Yaman » (ou écris toi-même en Markdown).
+3. Le **score SEO** à droite se met à jour en direct, avec l'aperçu Google. Vise 80 % et plus.
+4. Relis, ajoute ton expérience personnelle et une image, puis **🚀 Publier**.
+
+**Adresses publiques :** `/blog` (liste), `/blog/nom-article`, `/sitemap.xml`, `/robots.txt`, `/blog/feed.xml` (RSS).
+Les 3 derniers articles s'affichent aussi sur la landing page, avec des liens internes qui renforcent son autorité.
+
+**Google :** onglet **🩺 Audit SEO** → suis les 3 étapes (Search Console + sitemap, fiche Google Business, annuaires).
+
 ## 🧲 Tunnels et courriels automatiques (comme systeme.io)
 
 **Une seule fois :**

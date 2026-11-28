@@ -8,6 +8,11 @@
   <meta property="og:title" content="Stony Automation — Moins de paperasse. Plus de contrats.">
   <meta property="og:description" content="Automatisation et IA concrètes pour les PME du Québec. Diagnostic gratuit de 30 minutes.">
   <meta property="og:type" content="website">
+  <link rel="canonical" id="canon" href="/site/">
+  <script>document.getElementById('canon').href = location.origin + '/site/';</script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ProfessionalService","name":"Stony Automation","description":"Automatisation et intelligence artificielle pour les PME du Québec : soumissions, appels manqués, suivis clients, maintenance.","areaServed":[{"@type":"City","name":"Trois-Rivières"},{"@type":"AdministrativeArea","name":"Mauricie"},{"@type":"AdministrativeArea","name":"Québec"}],"address":{"@type":"PostalAddress","addressLocality":"Trois-Rivières","addressRegion":"QC","addressCountry":"CA"},"founder":{"@type":"Person","name":"Taoufik"},"knowsLanguage":"fr-CA","serviceType":["Automatisation des processus","Assistants IA","Outils sur mesure"]}
+  </script>
   <meta name="theme-color" content="#1F2933">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -295,6 +300,18 @@
     .track .tool svg[fill="none"] { fill: none; }
     .track .tool:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); transform: translateY(-2px); }
     .track .tool:hover svg { transform: scale(1.12); opacity: 1; }
+
+    .bh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
+    .bh { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; text-decoration: none; color: inherit; background: #fff; transition: transform .2s, box-shadow .2s; }
+    .bh:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .bh .im { aspect-ratio: 16/9; background: linear-gradient(135deg, #1F2933, #2F6F57); display: grid; place-items: center; color: #CFE5D9; font-size: 36px; overflow: hidden; }
+    .bh .im img { width: 100%; height: 100%; object-fit: cover; }
+    .bh .bd { padding: 18px 20px 22px; }
+    .bh h3 { font-size: 19px; margin: 6px 0 8px; }
+    .bh p { color: var(--slate); font-size: 14.5px; margin: 0 0 10px; }
+    .bh small { color: var(--muted); }
+    .bh .cat { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--moss); }
+    @media (max-width: 900px) { .bh-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -317,6 +334,7 @@
       <a href="#pourqui">Pour qui</a>
       <a href="#calcul">Calcul</a>
       <a href="#faq">FAQ</a>
+      <a href="/blog">Blog</a>
       <a class="btn primary" href="#diagnostic">Réserver un appel</a>
     </nav>
   </div>
@@ -556,6 +574,15 @@
     </div>
   </div>
 
+  <section class="blog-home" id="blog" hidden>
+    <div class="wrap center">
+      <span class="eyebrow">Le blog</span>
+      <h2>Conseils concrets <em>pour gagner du temps</em></h2>
+    </div>
+    <div class="wrap bh-grid" id="bh-grid"></div>
+    <div class="center" style="margin-top:28px"><a class="btn ghost" href="/blog">Voir tous les articles →</a></div>
+  </section>
+
   <section id="faq">
     <div class="wrap center">
       <span class="eyebrow">Questions fréquentes</span>
@@ -588,7 +615,7 @@
         </a>
         <p style="margin-top:14px;max-width:320px">L’automatisation solide pour les PME du Québec. Trois-Rivières, Mauricie.</p>
       </div>
-      <div><h4>Liens</h4><a href="#expertise">Expertise</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="#diagnostic">Diagnostic gratuit</a></div>
+      <div><h4>Liens</h4><a href="#expertise">Expertise</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="/blog">Blog</a><a href="#diagnostic">Diagnostic gratuit</a></div>
       <div><h4>Contact</h4><div id="footer-contact"></div><a href="confidentialite.html">Politique de confidentialité</a></div>
     </div>
     <div class="f-bottom"><span>© <span id="yr"></span> Stony Automation. Tous droits réservés.</span><span>Fait avec soin à Trois-Rivières</span></div>
@@ -651,6 +678,15 @@
     const r = formSec.getBoundingClientRect();
     sticky.classList.toggle('show', scrollY > 600 && !(r.top < innerHeight && r.bottom > 0));
   }, { passive: true });
+
+
+  // Derniers articles du blog (liens internes = autorité SEO)
+  fetch('/api/blog?json=1').then(r => r.ok ? r.json() : []).then(list => {
+    if (!Array.isArray(list) || !list.length) return;
+    const g = document.getElementById('bh-grid');
+    g.innerHTML = list.map(p => `<a class="bh" href="/blog/${esc(p.slug)}"><div class="im">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.image_alt)}" loading="lazy">` : '✦'}</div><div class="bd">${p.categorie ? `<span class="cat">${esc(p.categorie)}</span>` : ''}<h3>${esc(p.titre)}</h3><p>${esc(p.extrait)}</p><small>${new Date(p.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })} · ${p.minutes} min</small></div></a>`).join('');
+    document.getElementById('blog').hidden = false;
+  }).catch(() => {});
 
   // Formulaire → table « leads » de Supabase → section Prospection du tableau de bord
   const form = document.getElementById('lead-form'), msg = document.getElementById('f-msg');

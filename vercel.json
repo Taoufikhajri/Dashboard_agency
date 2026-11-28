@@ -5,9 +5,32 @@
     },
     "api/funnel.js": {
       "maxDuration": 60
+    },
+    "api/blog.js": {
+      "maxDuration": 20
     }
   },
   "rewrites": [
+    {
+      "source": "/blog",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/feed.xml",
+      "destination": "/api/blog?rss=1"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/blog?sitemap=1"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/blog?robots=1"
+    },
     {
       "source": "/f/:slug",
       "destination": "/f/index.html"
