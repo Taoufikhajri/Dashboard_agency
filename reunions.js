@@ -81,8 +81,8 @@ async function runMeeting(id, rounds) {
         const lastIsTaoufik = r.messages.length && r.messages[r.messages.length - 1].agentId === 'taoufik';
         const instr = `C’est ton tour de parole, ${a.nom}. ` +
           (firstTime || tour === 1
-            ? `En tant que ${a.titre || a.role}, donne ton analyse du sujet sous ton angle d’expertise : constats, risques et recommandations concrètes.`
-            : `Réagis à ce que tes collègues viennent de dire : complète, nuance ou contredis si nécessaire, et propose des actions concrètes.`) +
+            ? `En tant que ${a.titre || a.role}, donne ton analyse du sujet sous ton angle d’expertise : les 2 ou 3 constats qui comptent vraiment et ta recommandation principale.`
+            : `Réagis à ce que tes collègues viennent de dire : complète, nuance ou contredis si nécessaire. Ne propose une action que si elle est vraiment indispensable (une seule au maximum).`) +
           (lastIsTaoufik || r.messages.some(m => m.agentId === 'taoufik' && m.tour === tour - 1) ? ' Taoufik est intervenu : réponds d’abord à sa remarque.' : '') +
           ` Maximum ${MEET_WORDS} mots. Ne répète pas ce qui a déjà été dit. Parle à la première personne, sans formule d’introduction ni signature.`;
         const msgs = [
@@ -107,18 +107,24 @@ async function runMeeting(id, rounds) {
 (3 phrases maximum)
 ## Décisions et recommandations
 ## Plan d’action
-(une ligne par action : action — responsable (un membre de l’équipe ou Taoufik) — échéance proposée)
+(5 actions AU MAXIMUM, classées de la plus importante à la moins importante ; une ligne par action : action — responsable — échéance)
 ## Risques et points de vigilance
 ## Questions pour Taoufik
 N’invente aucun chiffre ni aucun fait qui n’a pas été dit.
+RÈGLES POUR LES ACTIONS (très important) :
+- Garde seulement les actions qui font avancer directement l’objectif de la réunion. Mieux vaut 2 bonnes actions que 8 moyennes.
+- Chaque action commence par un verbe, produit un livrable concret et vérifiable (un document, un appel, une démo, une décision) et peut se faire en moins de 2 semaines.
+- INTERDIT : actions vagues ou permanentes (« surveiller », « continuer à », « réfléchir à », « rester à l’écoute », « optimiser »), doublons, sous-étapes d’une autre action, et actions déjà dans la liste « ACTIONS DÉJÀ EN COURS ».
+- Responsable : un agent seulement si c’est un travail qu’il peut produire seul par écrit (texte, analyse, plan, code) ; sinon Taoufik.
+- Priorité « haute » pour 1 à 3 actions au maximum.
 Après les sections, ajoute un bloc qui reprend chaque action du plan, exactement dans ce format (une action par ligne, sans gras) :
 ACTIONS :
-- titre court de l’action | responsable (Taoufik ou un prénom de l’équipe) | échéance (ex. vendredi, dans 2 semaines, 2026-12-15)
+- titre court de l’action (verbe + livrable, 12 mots max) | responsable (Taoufik ou un prénom de l’équipe) | échéance (ex. vendredi, dans 2 semaines, 2026-12-15) | priorité (haute ou normale)
 Termine par une dernière ligne qui commence exactement par « MÉMO : » et qui résume les décisions en une seule phrase.`;
     const t0s = Date.now();
     const res = await callAgentApi('POST', '', {
       model: sec.model || db.provider.modeleDefaut, temperature: 0.3, max_tokens: 1800,
-      messages: [{ role: 'system', content: agentSystem(sec) }, { role: 'user', content: `${meetingBrief(r)}\n\nTRANSCRIPTION COMPLÈTE :\n${transcriptText(r)}\n\n${instr}` }]
+      messages: [{ role: 'system', content: agentSystem(sec) }, { role: 'user', content: `${meetingBrief(r)}\n\nACTIONS DÉJÀ EN COURS (ne pas les reproposer) :\n${openActionsText(r)}\n\nTRANSCRIPTION COMPLÈTE :\n${transcriptText(r)}\n\n${instr}` }]
     });
     track(sec, t0s, addUsage(sec, res.usage));
     r = getMeeting(id);
@@ -128,7 +134,7 @@ Termine par une dernière ligne qui commence exactement par « MÉMO : » et qui
     r.resultat = block.text.replace(/^\s*\**\s*MÉMO\s*:.*$/mi, '').trim();
     r.resultatPar = sec.id; r.statut = 'Terminée'; r.maj = new Date().toISOString();
     const kept = (r.actionsProposees || []).filter(x => x.statut !== 'proposée');
-    const found = block.actions.length ? block.actions : parseActions(r.resultat);
+    const found = cleanActions(block.actions.length ? block.actions : parseActions(r.resultat));
     r.actionsProposees = [...kept, ...found.map(x => ({ id: uid(), ...x, statut: 'proposée' }))];
     RM.justFinished = id;
     save();
@@ -446,7 +452,7 @@ function actionsApprovalCard(r) {
 function approveAction(r, x) {
   const row = $(`[data-pa-row="${x.id}"]`);
   if (row) { x.titre = $('.pa-title', row).value.trim() || x.titre; x.responsable = $('.pa-resp', row).value; x.echeance = $('.pa-date', row).value; }
-  const a = { id: uid(), titre: x.titre, responsable: x.responsable, statut: 'À faire', priorite: 'Normale', echeance: x.echeance || '', projet: r.projet || '', source: `Réunion « ${r.titre} » du ${r.date}`, reunionId: r.id, notes: x.echeanceTexte ? `Échéance proposée : ${x.echeanceTexte}` : '' };
+  const a = { id: uid(), titre: x.titre, responsable: x.responsable, statut: 'À faire', priorite: x.priorite || 'Normale', echeance: x.echeance || '', projet: r.projet || '', source: `Réunion « ${r.titre} » du ${r.date}`, reunionId: r.id, notes: x.echeanceTexte ? `Échéance proposée : ${x.echeanceTexte}` : '' };
   db.actions.push(a); x.statut = 'approuvée'; x.actionId = a.id;
 }
 
@@ -655,7 +661,7 @@ function extractActionsBlock(text) {
   const blockBody = stop >= 0 ? rest.slice(0, stop) : rest;
   const actions = blockBody.split('\n').map(l => l.trim()).filter(l => /^([-*•]|\d+[.)])\s+/.test(l)).map(l => {
     const c = l.replace(/^([-*•]|\d+[.)])\s+/, '').replace(/\*\*/g, '').split('|').map(s => s.trim());
-    return { titre: c[0], responsable: matchResponsable(c[1]), echeanceTexte: c[2] || '', echeance: guessDate(c[2]) };
+    return { titre: c[0], responsable: matchResponsable(c[1]), echeanceTexte: c[2] || '', echeance: guessDate(c[2]), priorite: /haut|élev|urgent|high/i.test(c[3] || '') ? 'Haute' : 'Normale' };
   }).filter(a => a.titre);
   const cleaned = (t.slice(0, start) + (stop >= 0 ? rest.slice(stop) : '')).trim();
   return { text: cleaned, actions };
@@ -702,7 +708,7 @@ async function extractActionsWithAI(id) {
       const res = await callAgentApi('POST', '', {
         model: sec.model || db.provider.modeleDefaut, temperature: 0, max_tokens: 800,
         messages: [{ role: 'system', content: 'Tu extrais des actions à faire à partir d’un compte rendu de réunion. Réponds uniquement avec la liste demandée, rien d’autre.' },
-          { role: 'user', content: `Compte rendu :\n${r.resultat}\n\nListe toutes les actions concrètes à faire, une par ligne, exactement dans ce format :\nACTIONS :\n- titre court | responsable (Taoufik, ${db.agents.map(a => a.nom).join(', ')}) | échéance (ex. vendredi, dans 2 semaines)\nSi aucune action, écris seulement : ACTIONS :` }]
+          { role: 'user', content: `Compte rendu :\n${r.resultat}\n\nListe seulement les actions essentielles (5 au maximum, de la plus importante à la moins importante), concrètes, avec un livrable vérifiable, faisables en moins de 2 semaines. Pas d’actions vagues (surveiller, continuer, réfléchir). Une par ligne, exactement dans ce format :\nACTIONS :\n- titre court | responsable (Taoufik, ${db.agents.map(a => a.nom).join(', ')}) | échéance (ex. vendredi, dans 2 semaines) | priorité (haute ou normale)\nSi aucune action, écris seulement : ACTIONS :` }]
       });
       addUsage(sec, res.usage);
       const b = extractActionsBlock(res.content.includes('ACTIONS') ? res.content : 'ACTIONS :\n' + res.content);
@@ -711,6 +717,7 @@ async function extractActionsWithAI(id) {
     PA.busy = false; window.AI_BUSY = false;
   }
   const m = getMeeting(id);
+  found = cleanActions(found);
   if (found.length) {
     m.actionsProposees = [...(m.actionsProposees || []).filter(x => x.statut !== 'proposée'), ...found.map(x => ({ id: uid(), ...x, statut: 'proposée' }))];
     save(); render(); openActionsModal(id);
@@ -722,30 +729,33 @@ function openActionsModal(id) {
   const r = getMeeting(id); if (!r) return;
   const pending = (r.actionsProposees || []).filter(x => x.statut === 'proposée');
   if (!pending.length) { toast('Aucune action en attente.'); return; }
+  const anyHigh = pending.some(x => x.priorite === 'Haute');
+  const preChecked = (x, i) => anyHigh ? x.priorite === 'Haute' : i < 3;
   const names = ['Taoufik', ...db.agents.map(a => a.nom)];
   modal(`<h2>✅ Actions décidées en réunion</h2>
     <p class="muted">« ${esc(r.titre)} » — coche les actions à ajouter à <b>Actions à faire</b>. Tu peux modifier le texte, le responsable et la date.</p>
     <form id="pa-modal">
-      <div class="pam-tools"><label class="chk"><input type="checkbox" id="pam-all" checked> Tout cocher / décocher</label></div>
-      <div class="pam-list">${pending.map(x => `
-        <div class="pam-row" data-id="${x.id}">
-          <input type="checkbox" class="pam-check" checked>
+      <div class="pam-tools"><label class="chk"><input type="checkbox" id="pam-all"> Tout cocher / décocher</label><span class="muted small">Les actions prioritaires sont cochées d’avance.</span></div>
+      <div class="pam-list">${pending.map((x, i) => `
+        <div class="pam-row ${x.priorite === 'Haute' ? 'hi' : ''}" data-id="${x.id}">
+          <input type="checkbox" class="pam-check" ${preChecked(x, i) ? 'checked' : ''}>
           <div class="pam-fields">
             <input class="pam-title" value="${esc(x.titre)}">
             <div class="pam-sub">
               <select class="pam-resp">${names.map(n => `<option ${n === x.responsable ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
               <input class="pam-date" type="date" value="${esc(x.echeance || '')}">
+              ${x.priorite === 'Haute' ? '<span class="badge red">priorité haute</span>' : ''}
               ${x.echeanceTexte ? `<span class="muted small">proposé : ${esc(x.echeanceTexte)}</span>` : ''}
             </div>
           </div>
         </div>`).join('')}</div>
       <p class="muted small">Les actions non cochées sont mises de côté : tu pourras les reconsidérer plus tard dans la réunion.</p>
       <label class="chk"><input type="checkbox" id="pam-run" checked> Les agents commencent tout de suite le travail qui leur est assigné</label>
-      <div class="modal-actions"><button type="button" class="btn" data-close>Plus tard</button><span class="sp"></span><button class="btn primary" id="pam-go">Ajouter ${pending.length} action${pending.length > 1 ? 's' : ''}</button></div>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Plus tard</button><span class="sp"></span><button class="btn primary" id="pam-go">Ajouter</button></div>
     </form>`);
   const count = () => { const n = $$('.pam-check:checked').length; $('#pam-go').textContent = n ? `Ajouter ${n} action${n > 1 ? 's' : ''}` : 'Ne rien ajouter'; };
   $('#pam-all').onchange = e => { $$('.pam-check').forEach(c => { c.checked = e.target.checked; }); count(); };
-  $$('.pam-check').forEach(c => { c.onchange = count; });
+  $$('.pam-check').forEach(c => { c.onchange = count; }); count();
   $('#pa-modal').onsubmit = e => {
     e.preventDefault(); let added = 0; const created = [];
     const runNow = $('#pam-run') && $('#pam-run').checked;
@@ -762,7 +772,7 @@ function openActionsModal(id) {
 }
 
 function approveActionDirect(r, x) {
-  const a = { id: uid(), titre: x.titre, responsable: x.responsable, statut: 'À faire', priorite: 'Normale', echeance: x.echeance || '', projet: r.projet || '', source: `Réunion « ${r.titre} » du ${r.date}`, reunionId: r.id, notes: x.echeanceTexte ? `Échéance proposée : ${x.echeanceTexte}` : '' };
+  const a = { id: uid(), titre: x.titre, responsable: x.responsable, statut: 'À faire', priorite: x.priorite || 'Normale', echeance: x.echeance || '', projet: r.projet || '', source: `Réunion « ${r.titre} » du ${r.date}`, reunionId: r.id, notes: x.echeanceTexte ? `Échéance proposée : ${x.echeanceTexte}` : '' };
   db.actions.push(a); x.statut = 'approuvée'; x.actionId = a.id;
 }
 
@@ -969,3 +979,26 @@ document.addEventListener('click', e => {
 }, true);
 // Horloge en direct sur la carte de l'action en cours
 setInterval(() => { const el = $('.act-clock'); if (el && db.settings.timer) el.textContent = fmtClock(timerElapsed()); }, 1000);
+
+
+/* ---------- Actions plus pertinentes : filtre des doublons et des actions vagues ---------- */
+function openActionsText(r) {
+  const list = (db.actions || []).filter(a => a.statut !== 'Fait' && (!r.projet || !a.projet || a.projet === r.projet)).slice(0, 25);
+  return list.length ? list.map(a => `- ${a.titre} (${a.responsable || 'Taoufik'})`).join('\n') : '(aucune)';
+}
+const ACT_STOP = new Set('le la les de des du un une et à a au aux pour par en sur avec dans d l'.split(' '));
+function actWords(t) { return new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !ACT_STOP.has(w))); }
+function actSimilar(a, b) { const A = actWords(a), B = actWords(b); if (!A.size || !B.size) return false; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / Math.min(A.size, B.size) >= 0.7; }
+const VAGUE_RE = /^(continuer|surveiller|suivre de pr[eè]s|rester|r[eé]fl[eé]chir|garder|maintenir|optimiser en continu|s'assurer|veiller)/i;
+function cleanActions(list) {
+  const open = (db.actions || []).filter(a => a.statut !== 'Fait').map(a => a.titre);
+  const out = [];
+  for (const x of list || []) {
+    if (!x || !x.titre || VAGUE_RE.test(x.titre.trim())) continue;
+    if (open.some(t => actSimilar(t, x.titre))) continue;
+    if (out.some(y => actSimilar(y.titre, x.titre))) continue;
+    out.push({ ...x, priorite: x.priorite || 'Normale' });
+  }
+  out.sort((a, b) => (a.priorite === 'Haute' ? 0 : 1) - (b.priorite === 'Haute' ? 0 : 1));
+  return out.slice(0, 5);
+}
