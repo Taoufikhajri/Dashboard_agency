@@ -203,6 +203,12 @@ Aucune configuration : ces deux sections apparaissent dans le menu après la mis
 
 Les chiffres sont des estimations : valide-les toujours avec le client.
 
+## 🧹 Réinitialiser (repartir à zéro)
+
+⚙ **Paramètres et sauvegarde** → **🧹 Réinitialiser…** → coche ce que tu veux effacer → écris **EFFACER**.
+Une sauvegarde .json est téléchargée automatiquement avant (tu peux la réimporter avec « Importer une sauvegarde »).
+**Toujours gardés :** compte de connexion, clé API IA et modèles des agents, marque, paramètres, clé Brevo et expéditeur, réglages du blog.
+
 ## 🔎 SEO et 📝 Blog
 
 **Une seule fois :** Supabase → **SQL Editor** → New query → colle **`supabase-blog.sql`** → **Run**.

@@ -834,7 +834,7 @@ function openSettings() {
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="exp">⬇ Exporter une sauvegarde (.json)</button>
       <label class="btn" style="margin:0">⬆ Importer une sauvegarde<input type="file" id="imp-json" accept=".json,application/json" hidden></label>
-      <button class="btn danger" id="reset">Tout effacer</button>
+      <button class="btn danger" id="reset">🧹 Réinitialiser…</button>
     </div>
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
     <h3>Compte</h3>
@@ -874,11 +874,7 @@ function openSettings() {
       db = migrate(d); save(); closeModal(); render(); toast('Sauvegarde importée ✓');
     } catch (err) { toast('⚠ Ce fichier n’est pas une sauvegarde valide.'); }
   };
-  const r = $('#reset');
-  r.onclick = () => {
-    if (!r.classList.contains('confirm')) { r.classList.add('confirm'); r.textContent = 'Clique encore pour tout effacer'; return; }
-    db = seed(); save(); closeModal(); render(); toast('Données réinitialisées');
-  };
+  $('#reset').onclick = () => (typeof openReset === 'function' ? openReset() : null);
 }
 $('#open-settings').onclick = openSettings;
 
