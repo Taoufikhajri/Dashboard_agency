@@ -203,6 +203,16 @@ Aucune configuration : ces deux sections apparaissent dans le menu après la mis
 
 Les chiffres sont des estimations : valide-les toujours avec le client.
 
+## 📄 Rapports clients (courts, sans cuisine interne)
+
+**📄 Rapports clients** → choisis le type :
+- **📈 État d'avancement** : choisis le projet et la période. Les actions du projet (faites, en cours, à venir) servent de source, et une barre de progression est calculée automatiquement.
+- **🩺 Diagnostic** (avant le début) : utilise le diagnostic du client s'il existe, ou les informations que tu écris.
+- **🎯 Recommandations** : depuis une réunion terminée (ou ici, avec tes informations).
+
+Le rapport ne parle jamais des agents, des réunions internes, des coûts ni des outils internes : seulement de ce qui concerne le client.
+Sous chaque rapport, **💬 tes commentaires** puis « 🔄 Refaire avec mes commentaires ». Les anciennes versions sont gardées.
+
 ## 🧹 Réinitialiser (repartir à zéro)
 
 ⚙ **Paramètres et sauvegarde** → **🧹 Réinitialiser…** → coche ce que tu veux effacer → écris **EFFACER**.

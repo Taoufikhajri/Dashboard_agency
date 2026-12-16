@@ -713,6 +713,20 @@ label.inline { display: flex; gap: 6px; align-items: center; }
   #print-area .mr-brand .wordmark span { color: #9cc5b2; } #print-area .mr-brand .wordmark b { color: #fff; }
 }
 
+.rc-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+.rc-type { display: grid !important; grid-template-columns: 20px 1fr; gap: 2px 8px; padding: 12px; border: 1.5px solid var(--line, #e4ded4); border-radius: 12px; cursor: pointer; font-weight: 400 !important; background: var(--card, #fff); }
+.rc-type:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.rc-type input { grid-row: span 2; width: auto !important; margin: 3px 0 0 !important; accent-color: var(--accent); }
+.rc-type span { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.rc-gen textarea { width: 100%; }
+.rc-more { margin-top: 12px; } .rc-more summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.mr-progress { margin-top: 14px; position: relative; z-index: 1; }
+.mr-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; }
+.mr-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4fa883, #9fe0c2); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.mr-pstats { font-size: 12.5px; color: #dde9e2; margin-top: 6px; } .mr-pstats b { color: #fff; font-size: 15px; }
+.pill.ok { background: #e1f3ea; color: #1d6b4a; }
+@media (max-width: 800px) { .rc-types { grid-template-columns: 1fr; } }
+
 @media screen {
   html[data-theme="dark"] .rc-redo { background: rgba(47,111,87,.18); }
 
