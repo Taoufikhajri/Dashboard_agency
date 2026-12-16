@@ -43,7 +43,21 @@ async function readBody(req) {
 function providerError(data, text) {
   if (data && data.error) return typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
   if (data && data.message) return data.message;
-  return String(text || '').slice(0, 500);
+  const t = String(text || '');
+  if (/<html|<!doctype/i.test(t)) {
+    const title = (t.match(/<title>([^<]*)<\/title>/i) || [])[1] || '';
+    return 'Page d’erreur du fournisseur' + (title ? ' : ' + title.replace(/\s+/g, ' ').trim() : '');
+  }
+  return t.slice(0, 500);
+}
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function friendly(status, details) {
+  if (status === 429) return { error: 'Le fournisseur reçoit trop de demandes (429).', details: 'Attends une minute puis réessaie, ou vérifie le solde de tokens de ta clé.' };
+  if (status === 401 || status === 403) return { error: 'Clé API refusée par le fournisseur (' + status + ').', details: 'Vérifie ta clé dans « Fournisseur de tokens ». ' + (details || '') };
+  if (status === 402) return { error: 'Solde de tokens insuffisant (402).', details: 'Recharge ton compte chez le fournisseur. ' + (details || '') };
+  if (status >= 500) return { error: 'Le fournisseur est temporairement indisponible (erreur ' + status + ').', details: 'J’ai réessayé automatiquement sans succès. Réessaie dans quelques minutes, ou choisis un autre modèle pour cet agent. (' + (details || '') + ')' };
+  return { error: 'Le fournisseur a répondu ' + status, details };
 }
 
 module.exports = async function handler(req, res) {
@@ -100,7 +114,7 @@ module.exports = async function handler(req, res) {
     try {
       const r = await fetch(BASE + '/models', { headers: { Authorization: 'Bearer ' + KEY } });
       const text = await r.text(); let data = null; try { data = JSON.parse(text); } catch (e) { /* pas du JSON */ }
-      if (!r.ok) return send(res, 502, { error: 'Le fournisseur a répondu ' + r.status, details: providerError(data, text), baseUrl: BASE });
+      if (!r.ok) return send(res, 502, { ...friendly(r.status, providerError(data, text)), baseUrl: BASE });
       const list = Array.isArray(data && data.data) ? data.data : Array.isArray(data) ? data : [];
       return send(res, 200, { ok: true, baseUrl: BASE, keySource: source, models: list.map(m => (m && (m.id || m.name)) || String(m)).filter(Boolean).sort() });
     } catch (e) {
@@ -128,13 +142,18 @@ module.exports = async function handler(req, res) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 280000);
   try {
-    const r = await fetch(BASE + '/chat/completions', {
-      method: 'POST', signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY },
-      body: JSON.stringify({ model, messages: messages.map(m => ({ role: m.role, content: m.content })), temperature, max_tokens, stream: false })
-    });
-    const text = await r.text(); let data = null; try { data = JSON.parse(text); } catch (e) { /* pas du JSON */ }
-    if (!r.ok) return send(res, 502, { error: 'Le fournisseur a répondu ' + r.status, details: providerError(data, text) });
+    const payload = JSON.stringify({ model, messages: messages.map(m => ({ role: m.role, content: m.content })), temperature, max_tokens, stream: false });
+    const t0 = Date.now(); let r, text, data, attempt = 0;
+    // Nouvel essai automatique si le fournisseur est momentanément indisponible (502, 503, 504, 429…)
+    for (;;) {
+      attempt++;
+      r = await fetch(BASE + '/chat/completions', { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY }, body: payload });
+      text = await r.text(); data = null; try { data = JSON.parse(text); } catch (e) { /* pas du JSON */ }
+      if (r.ok || !RETRY_STATUS.has(r.status) || attempt >= 3 || Date.now() - t0 > 150000) break;
+      console.log('[agent] fournisseur', r.status, 'essai', attempt, 'modèle', model);
+      await sleep(attempt === 1 ? 2500 : 6000);
+    }
+    if (!r.ok) { console.log('[agent] échec', r.status, 'après', attempt, 'essai(s), modèle', model); return send(res, 502, friendly(r.status, providerError(data, text))); }
     const choice = data && data.choices && data.choices[0];
     const content = (choice && choice.message && choice.message.content) || (choice && choice.text) || '';
     if (!content) return send(res, 502, { error: 'Réponse vide ou dans un format inattendu.', details: String(text).slice(0, 500) });
