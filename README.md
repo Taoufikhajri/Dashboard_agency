@@ -203,6 +203,14 @@ Aucune configuration : ces deux sections apparaissent dans le menu après la mis
 
 Les chiffres sont des estimations : valide-les toujours avec le client.
 
+## 🧭 Navigation (style ClickUp)
+
+- **Barre d'icônes à gauche** : Accueil · Travail · Croissance · Agents · Gestion. Une pastille rouge signale ce qui attend (relances, demandes du site, travaux à valider).
+- **Ctrl + K** (ou 🔍) : chercher une page, une tâche, un projet, un prospect, une note… ou lancer une commande.
+- **+ Nouveau** : créer une tâche, un projet, un prospect, une réunion, un rapport d'avancement, une note…
+- **✨ Demander à l'IA** : poser une question à Yahya, Ines, Jouri ou Yaman en 2 clics.
+- **Actions à faire** : vues **Liste**, **Tableau** (glisser-déposer) et **Calendrier**, ajout rapide « + Ajouter une tâche », et un panneau à droite pour modifier une tâche.
+
 ## 📄 Rapports clients (courts, sans cuisine interne)
 
 **📄 Rapports clients** → choisis le type :

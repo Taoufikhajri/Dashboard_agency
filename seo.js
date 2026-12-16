@@ -86,7 +86,7 @@ VIEWS.seo = () => {
   if (SP.missing) return `<div class="card tn-setup"><h2>🔎 Activer le blog et le SEO</h2><ol><li>Ouvre <b>Supabase</b> → <b>SQL Editor</b> → <b>New query</b>.</li><li>Colle tout le contenu du fichier <b>supabase-blog.sql</b> (dans ton dépôt GitHub), puis clique <b>Run</b>.</li><li>Reviens ici et clique « J’ai terminé ».</li></ol><button class="btn primary" data-sp-reload>✓ J’ai terminé</button></div>`;
   if (!SP.loaded) { loadSeo(); return `<div class="card empty">${SP.error ? `<div class="info err">${esc(SP.error)}</div><button class="btn" data-sp-reload>Réessayer</button>` : '⏳ Chargement…'}</div>`; }
   const tabs = [['articles', `📝 Articles (${SP.posts.length})`], ['idees', '💡 Idées d’articles'], ['audit', '🩺 Audit SEO du site'], ['reglages', '⚙️ Réglages']];
-  const body = SP.tab === 'idees' ? ideasTab() : SP.tab === 'audit' ? auditTab() : SP.tab === 'reglages' ? settingsTab() : articlesTab();
+  const body = SP.tab === 'idees' ? ideasTab() : SP.tab === 'audit' ? auditTab() : SP.tab === 'reglages' ? seoSettingsTab() : articlesTab();
   return `<div class="tn-tabs">${tabs.map(([k, l]) => `<button class="tn-tab ${SP.tab === k ? 'on' : ''}" data-sp-tab="${k}">${l}</button>`).join('')}<span class="sp"></span><a class="btn small" href="/blog" target="_blank" rel="noopener">🌐 Voir le blog</a><button class="btn small" data-sp-reload title="Actualiser">↻</button></div>${body}`;
 };
 
@@ -368,7 +368,7 @@ function auditTab() {
 }
 
 /* ---------- Réglages ---------- */
-function settingsTab() {
+function seoSettingsTab() {
   const s = SP.settings || {};
   const f = (k, l, ph, area) => area ? `<label class="full">${l}<textarea id="bs-${k}" rows="2" placeholder="${esc(ph || '')}">${esc(s[k] || '')}</textarea></label>` : `<label>${l}<input id="bs-${k}" value="${esc(s[k] || '')}" placeholder="${esc(ph || '')}"></label>`;
   return `<div class="card tn-mail"><h3>⚙️ Réglages du blog</h3><div class="form-grid">
