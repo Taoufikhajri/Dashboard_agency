@@ -9,7 +9,7 @@
   <meta property="og:description" content="Automatisation et IA concrètes pour les PME du Québec. Diagnostic gratuit de 30 minutes.">
   <meta property="og:type" content="website">
   <link rel="canonical" id="canon" href="/site/">
-  <script>document.getElementById('canon').href = location.origin + '/site/';</script>
+  <script>document.getElementById('canon').href = location.origin + (location.hostname === 'stonyautomation.ca' ? '/' : '/site/');</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"ProfessionalService","name":"Stony Automation","description":"Automatisation et intelligence artificielle pour les PME du Québec : soumissions, appels manqués, suivis clients, maintenance.","areaServed":[{"@type":"City","name":"Trois-Rivières"},{"@type":"AdministrativeArea","name":"Mauricie"},{"@type":"AdministrativeArea","name":"Québec"}],"address":{"@type":"PostalAddress","addressLocality":"Trois-Rivières","addressRegion":"QC","addressCountry":"CA"},"founder":{"@type":"Person","name":"Taoufik"},"knowsLanguage":"fr-CA","serviceType":["Automatisation des processus","Assistants IA","Outils sur mesure"]}
   </script>

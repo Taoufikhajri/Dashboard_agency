@@ -31,6 +31,8 @@ function origin(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
   return `${req.headers['x-forwarded-proto'] || 'https'}://${host}`;
 }
+// Accueil du site : à la racine sur stonyautomation.ca, sous /site/ ailleurs
+const home = base => /\/\/stonyautomation\.ca$/.test(base) ? '/' : '/site/';
 function out(res, status, type, body, cache = 'public, s-maxage=60, stale-while-revalidate=60') {
   res.statusCode = status;
   res.setHeader('Content-Type', type);
@@ -155,7 +157,7 @@ async function listPage(req, res) {
   const body = `<section class="hero"><div class="wrap"><div class="crumbs"><a href="/site/">Accueil</a> › Blog</div><h1>${esc(s.nom)}</h1><p>${esc(s.description)}</p></div></section>
 <main class="wrap">${posts.length ? `<div class="grid">${posts.map(card).join('')}</div>` : '<div class="empty">Les premiers articles arrivent bientôt.</div>'}</main>`;
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'Blog', name: s.nom, description: s.description, url: base + '/blog',
-    publisher: { '@type': 'Organization', name: 'Stony Automation', url: base + '/site/', logo: { '@type': 'ImageObject', url: base + '/apple-touch-icon.png' } },
+    publisher: { '@type': 'Organization', name: 'Stony Automation', url: base + home(base), logo: { '@type': 'ImageObject', url: base + '/apple-touch-icon.png' } },
     blogPost: posts.slice(0, 20).map(p => ({ '@type': 'BlogPosting', headline: p.titre, url: `${base}/blog/${p.slug}`, datePublished: p.publie_le })) }];
   return out(res, 200, 'text/html; charset=utf-8', page({ title: `${s.nom} — automatisation et IA pour PME`, description: s.description, canonical: base + '/blog', s, body, jsonld }));
 }
@@ -185,9 +187,9 @@ ${related.length ? `<section class="related"><div class="wrap"><h2>À lire aussi
       datePublished: p.publie_le, dateModified: p.updated_at || p.publie_le, inLanguage: 'fr-CA', keywords: p.mot_cle || undefined,
       image: img || undefined, wordCount: md.plainText(p.contenu).split(' ').length,
       author: { '@type': 'Person', name: s.auteur, description: s.auteur_bio },
-      publisher: { '@type': 'Organization', name: 'Stony Automation', url: base + '/site/', logo: { '@type': 'ImageObject', url: base + '/apple-touch-icon.png' } } },
+      publisher: { '@type': 'Organization', name: 'Stony Automation', url: base + home(base), logo: { '@type': 'ImageObject', url: base + '/apple-touch-icon.png' } } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: base + '/site/' },
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: base + home(base) },
       { '@type': 'ListItem', position: 2, name: 'Blog', item: base + '/blog' },
       { '@type': 'ListItem', position: 3, name: p.titre, item: url }] }
   ];
@@ -207,10 +209,10 @@ async function sitemap(req, res) {
   let funnels = []; try { funnels = await db('funnels?select=slug,updated_at&actif=eq.true&limit=200'); } catch (e) { }
   const u = (loc, mod, pr) => `<url><loc>${esc(loc)}</loc>${mod ? `<lastmod>${new Date(mod).toISOString().slice(0, 10)}</lastmod>` : ''}<priority>${pr}</priority></url>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[
-    u(base + '/site/', null, '1.0'), u(base + '/blog', posts[0] && posts[0].publie_le, '0.8'),
+    u(base + home(base), null, '1.0'), u(base + '/blog', posts[0] && posts[0].publie_le, '0.8'),
     ...posts.map(p => u(`${base}/blog/${p.slug}`, p.updated_at || p.publie_le, '0.7')),
     ...funnels.map(f => u(`${base}/f/${f.slug}`, f.updated_at, '0.5')),
-    u(base + '/site/confidentialite.html', null, '0.2')
+    u(base + home(base) + 'confidentialite.html', null, '0.2')
   ].join('\n')}\n</urlset>`;
   return out(res, 200, 'application/xml; charset=utf-8', xml);
 }
