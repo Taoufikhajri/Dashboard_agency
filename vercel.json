@@ -10,6 +10,30 @@
       "maxDuration": 20
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "stonyautomation.ca"
+        }
+      ],
+      "destination": "/site/",
+      "permanent": false
+    },
+    {
+      "source": "/site/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.stonyautomation.ca"
+        }
+      ],
+      "destination": "https://stonyautomation.ca/site/:path*",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/blog",
