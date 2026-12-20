@@ -10,54 +10,92 @@
       "maxDuration": 20
     }
   },
-  "redirects": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/site/?$",
       "has": [
         {
           "type": "host",
           "value": "stonyautomation.ca"
         }
       ],
-      "destination": "/site/",
-      "permanent": false
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
     },
     {
-      "source": "/site/:path*",
+      "src": "^/site/confidentialite\\.html$",
+      "has": [
+        {
+          "type": "host",
+          "value": "stonyautomation.ca"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/confidentialite.html"
+      }
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "stonyautomation.ca"
+        }
+      ],
+      "dest": "/site/index.html"
+    },
+    {
+      "src": "^/confidentialite\\.html$",
+      "has": [
+        {
+          "type": "host",
+          "value": "stonyautomation.ca"
+        }
+      ],
+      "dest": "/site/confidentialite.html"
+    },
+    {
+      "src": "^/site(?:/(.*))?$",
       "has": [
         {
           "type": "host",
           "value": "app.stonyautomation.ca"
         }
       ],
-      "destination": "https://stonyautomation.ca/site/:path*",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/blog",
-      "destination": "/api/blog"
+      "status": 307,
+      "headers": {
+        "Location": "https://stonyautomation.ca/$1"
+      }
     },
     {
-      "source": "/blog/feed.xml",
-      "destination": "/api/blog?rss=1"
+      "handle": "filesystem"
     },
     {
-      "source": "/blog/:slug",
-      "destination": "/api/blog?slug=:slug"
+      "src": "^/blog/?$",
+      "dest": "/api/blog"
     },
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/blog?sitemap=1"
+      "src": "^/blog/feed\\.xml$",
+      "dest": "/api/blog?rss=1"
     },
     {
-      "source": "/robots.txt",
-      "destination": "/api/blog?robots=1"
+      "src": "^/blog/([^/]+)/?$",
+      "dest": "/api/blog?slug=$1"
     },
     {
-      "source": "/f/:slug",
-      "destination": "/f/index.html"
+      "src": "^/sitemap\\.xml$",
+      "dest": "/api/blog?sitemap=1"
+    },
+    {
+      "src": "^/robots\\.txt$",
+      "dest": "/api/blog?robots=1"
+    },
+    {
+      "src": "^/f/([^/]+)/?$",
+      "dest": "/f/index.html"
     }
   ],
   "crons": [
