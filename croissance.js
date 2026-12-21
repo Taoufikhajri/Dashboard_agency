@@ -183,7 +183,7 @@ function leadsCard() {
   if (LEADS.missing) return `<div class="info small">🌐 Pour recevoir les demandes de ton site directement ici, exécute une fois le fichier <b>supabase-leads.sql</b> dans Supabase (voir le README).</div>`;
   if (!LEADS.list.length) return '';
   return `<div class="card leads-card"><div class="toolbar" style="margin:0 0 6px"><h3 style="margin:0">📥 ${LEADS.list.length} nouvelle(s) demande(s) du site</h3><span class="sp"></span><button class="btn primary small" data-lead-all ${LEADS.busy ? 'disabled' : ''}>Tout ajouter au pipeline</button></div>
-    <ul class="list">${LEADS.list.map(l => `<li><span><b>${esc(l.entreprise)}</b> · ${esc(l.nom)}${l.secteur ? ' · ' + esc(l.secteur) : ''}${l.employes ? ' · ' + esc(l.employes) + ' employés' : ''}${l.besoin ? `<br><span class="muted small">« ${esc(String(l.besoin).slice(0, 180))}${String(l.besoin).length > 180 ? '…' : ''} »</span>` : ''}</span>
+    <ul class="list">${LEADS.list.map(l => `<li><span><b>${esc(l.entreprise)}</b> · ${esc(l.nom)}${l.secteur ? ' · ' + esc(l.secteur) : ''}${l.employes ? ' · ' + esc(l.employes) + ' employés' : ''}<br><span class="small">${l.courriel ? `<a href="mailto:${esc(l.courriel)}">✉️ ${esc(l.courriel)}</a>` : ''}${l.telephone ? ` · <a href="tel:${esc(l.telephone)}">📞 ${esc(l.telephone)}</a>` : ''}</span>${l.besoin ? `<br><span class="muted small">« ${esc(String(l.besoin).slice(0, 180))}${String(l.besoin).length > 180 ? '…' : ''} »</span>` : ''}</span>
       <span class="lead-act"><span class="muted small">${fmtDate(String(l.created_at).slice(0, 10))}</span><button class="btn small primary" data-lead-add="${l.id}" ${LEADS.busy ? 'disabled' : ''}>Ajouter</button><button class="btn small" data-lead-skip="${l.id}" title="Ignorer (spam)" ${LEADS.busy ? 'disabled' : ''}>Ignorer</button></span></li>`).join('')}</ul></div>`;
 }
 function leadToProspect(l) {
@@ -192,23 +192,27 @@ function leadToProspect(l) {
   const sect = String(l.secteur || '');
   const niche = sect.startsWith('Construction') ? 'Construction / services' : sect.startsWith('Usine') ? 'Usine / maintenance' : sect ? (sect.startsWith('Commerce') ? 'Admin PME' : 'Autre') : '';
   const note = [l.besoin ? `Besoin (site) : ${l.besoin}` : '', l.employes ? `Employés : ${l.employes}` : ''].filter(Boolean).join('\n');
-  if (p) { p.historique.push({ id: uid(), date: todayISO(), type: 'Note', texte: 'Nouvelle demande reçue par le site web' }); if (note) p.notes = [p.notes, note].filter(Boolean).join('\n'); p.prochaineRelance = todayISO(); if (!isActiveProspect(p)) p.etape = 'À contacter'; return p; }
+  if (p) { p.historique.push({ id: uid(), date: todayISO(), type: 'Note', texte: `Nouvelle demande reçue par le site web : ${[l.entreprise, l.nom, l.telephone].filter(Boolean).join(' · ')}` }); p._fusion = true; if (note) p.notes = [p.notes, note].filter(Boolean).join('\n'); p.prochaineRelance = todayISO(); if (!isActiveProspect(p)) p.etape = 'À contacter'; return p; }
   p = { id: uid(), ...defaults('prospects'), entreprise: l.entreprise, contact: l.nom, courriel: l.courriel, telephone: l.telephone || '', niche, source: 'Site web', consentement: 'Consentement exprès', etape: 'À contacter', prochaineRelance: todayISO(), notes: note, historique: [{ id: uid(), date: String(l.created_at || todayISO()).slice(0, 10), type: 'Note', texte: 'Demande reçue par le site web' }] };
   db.prospects.push(p);
   return p;
 }
 async function handleLeads(ids, add) {
   if (LEADS.busy) return; LEADS.busy = true; render();
-  let n = 0, fail = 0;
+  let n = 0, fail = 0; const fusions = []; let last = null;
   for (const id of ids) {
     const l = LEADS.list.find(x => x.id === id); if (!l) continue;
     const { error } = await Cloud.client.from('leads').update({ traite: true }).eq('id', id);
     if (error) { fail++; continue; }
-    if (add) leadToProspect(l);
+    if (add) { const p = leadToProspect(l); last = p; if (p._fusion) { fusions.push(p.entreprise); delete p._fusion; } }
     LEADS.list = LEADS.list.filter(x => x.id !== id); n++;
   }
   LEADS.busy = false; save(); render();
-  toast(fail ? `⚠ ${fail} demande(s) non traitée(s) : réessaie` : add ? `${n} prospect(s) ajouté(s) · relance aujourd’hui ✓` : 'Demande ignorée');
+  toast(fail ? `⚠ ${fail} demande(s) non traitée(s) : réessaie`
+    : !add ? 'Demande ignorée'
+    : fusions.length ? `Même courriel qu’un prospect existant : ajouté à la fiche « ${fusions.join(', ')} » · relance aujourd’hui ✓`
+    : `${n} prospect(s) ajouté(s) · relance aujourd’hui ✓`);
+  if (add && ids.length === 1 && last) openProspect(last.id); // montre tout de suite la fiche (courriel, téléphone)
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-lead-add],[data-lead-skip],[data-lead-all]'); if (!t) return;
