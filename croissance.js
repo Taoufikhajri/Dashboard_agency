@@ -93,7 +93,7 @@ document.addEventListener('click', e => {
 /* =========================================================
    🎯 PROSPECTION
    ========================================================= */
-const PR = { q: '', busy: null, error: '', draft: {}, msgType: {}, canal: {} };
+const PR = { q: '', busy: null, error: '', draft: {}, msgType: {}, canal: {}, sending: null };
 
 VIEWS.prospection = () => {
   const items = db.prospects.filter(p => !PR.q || Object.values(p).join(' ').toLowerCase().includes(PR.q.toLowerCase()));
@@ -264,9 +264,10 @@ function openProspect(id) {
           <button class="btn small" id="pr-copy" ${draft ? '' : 'disabled'}>📋 Copier</button>
           ${canal === 'Courriel' && p.courriel ? `<button class="btn small" id="pr-mail" ${draft ? '' : 'disabled'}>✉️ Ouvrir dans le courriel</button>` : ''}
           <span class="sp"></span>
+          ${canal === 'Courriel' && p.courriel ? `<button class="btn small primary" id="pr-send" ${draft && PR.sending !== id ? '' : 'disabled'} title="Envoie le courriel directement avec Brevo, puis le note dans l’historique">${PR.sending === id ? '⏳ Envoi…' : '📤 Envoyer maintenant'}</button>` : ''}
           <button class="btn small primary" id="pr-sent" ${draft ? '' : 'disabled'}>✓ Marquer comme envoyé</button>
         </div>
-        <p class="muted small">Seuls l’entreprise, le prénom, le poste, la niche et l’historique sont envoyés à l’IA (pas de courriel ni de téléphone). Tu envoies toi-même le message.</p>
+        <p class="muted small">Seuls l’entreprise, le prénom, le poste, la niche et l’historique sont envoyés à l’IA (pas de courriel ni de téléphone). « Envoyer maintenant » passe par ton compte Brevo (onglet Tunnels → Courriels Brevo) et ajoute ton nom, ton adresse et « répondez STOP » en bas du courriel.</p>
       </div>
     </div>
 
@@ -291,7 +292,7 @@ function openProspect(id) {
   $('#pr-canal').onchange = e => { keep(); PR.canal[id] = e.target.value; openProspect(id); };
   $('#pr-draft').oninput = e => {
     PR.draft[id] = e.target.value; const has = !!e.target.value.trim();
-    ['pr-copy', 'pr-mail', 'pr-sent'].forEach(x => { const el = $('#' + x); if (el) el.disabled = !has; });
+    ['pr-copy', 'pr-mail', 'pr-sent', 'pr-send'].forEach(x => { const el = $('#' + x); if (el) el.disabled = !has; });
   };
   $('#pr-gen').onclick = () => { keep(); writeProspectMessage(id); };
   $('#pr-copy').onclick = async () => { try { await navigator.clipboard.writeText($('#pr-draft').value); toast('Copié ✓'); } catch (e) { $('#pr-draft').select(); toast('Sélectionné : fais Ctrl+C'); } };
@@ -299,12 +300,35 @@ function openProspect(id) {
     const { objet, corps } = splitSubject($('#pr-draft').value);
     location.href = `mailto:${encodeURIComponent(p.courriel)}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
   };
-  $('#pr-sent').onclick = () => {
+  const markSent = (texteEnvoi) => {
     const type = PR.msgType[id] || mt, ch = PR.canal[id] || canal;
-    logContact(p, ch, `Message envoyé (${type})`);
+    logContact(p, ch, texteEnvoi || `Message envoyé (${type})`);
     if (type !== 'Remerciement') p.prochaineRelance = addDays(7);
     if (type === 'Proposer un diagnostic' && ['À contacter', 'Contacté', 'Rendez-vous prévu'].includes(p.etape)) setEtape(p, 'Diagnostic proposé');
-    PR.draft[id] = ''; save(); render(); openProspect(id); toast('Envoi noté · relance dans 7 jours ✓');
+    PR.draft[id] = ''; save(); render(); openProspect(id);
+  };
+  $('#pr-sent').onclick = () => { markSent(); toast('Envoi noté · relance dans 7 jours ✓'); };
+  if ($('#pr-send')) $('#pr-send').onclick = async e => {
+    const btn = e.currentTarget;
+    // 1er clic : demande de confirmation (un courriel envoyé ne se reprend pas)
+    if (!btn.dataset.confirm) {
+      btn.dataset.confirm = '1'; btn.textContent = `Confirmer l’envoi à ${p.courriel} ?`;
+      setTimeout(() => { if (btn.isConnected && PR.sending !== id) { delete btn.dataset.confirm; btn.textContent = '📤 Envoyer maintenant'; } }, 5000);
+      return;
+    }
+    keep();
+    const { objet, corps } = splitSubject($('#pr-draft').value);
+    if (!objet) { PR.error = 'Ajoute une ligne « Objet : … » en haut du message avant d’envoyer.'; PR.errorId = id; openProspect(id); return; }
+    PR.sending = id; PR.error = ''; openProspect(id);
+    try {
+      const [prenom, ...reste] = String(p.contact || '').trim().split(/\s+/);
+      await funnelApi('prospect', { to: p.courriel, sujet: objet, corps, prenom: prenom || '', nom: reste.join(' ') });
+      PR.sending = null;
+      markSent(`Courriel envoyé depuis le tableau de bord (${PR.msgType[id] || mt}) : « ${objet.slice(0, 120)} »`);
+      toast(`Courriel envoyé à ${p.courriel} ✓ · relance dans 7 jours`);
+    } catch (err) {
+      PR.sending = null; PR.error = 'Envoi impossible : ' + err.message; PR.errorId = id; openProspect(id);
+    }
   };
   $('#pr-edit').onclick = () => openForm('prospects', id);
   $('#pr-diag').onclick = () => { closeModal(); openDiagnosticFor(p); };
