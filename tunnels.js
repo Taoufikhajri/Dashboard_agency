@@ -3,8 +3,8 @@
    🧲 TUNNELS & COURRIELS (style systeme.io)
    - Tunnels : page de capture → page merci, publiés sur /f/<slug>
    - Contacts : liste de courriels avec étiquettes
-   - Séquences : courriels automatiques envoyés par Brevo
-   - Courriels : réglages Brevo, essai, diffusion, journal
+   - Séquences : courriels automatiques envoyés par Resend
+   - Courriels : réglages Resend, essai, diffusion, journal
    Données dans Supabase (tables privées, voir supabase-tunnels.sql).
    Chargé après croissance.js, avant brand.js.
    ========================================================= */
@@ -48,14 +48,14 @@ async function loadTunnels(force) {
       sb().from('enrollments').select('id,sequence_id,contact_id,etape,statut,prochain_envoi').limit(5000),
       sb().from('email_log').select('*').order('created_at', { ascending: false }).limit(60),
       sb().from('email_settings').select('*').maybeSingle(),
-      sb().rpc('get_brevo_key_info')
+      funnelApi('status').then(d => ({ data: d })).catch(err => ({ data: { cle: false, erreur: err.message } }))
     ]);
     const firstErr = [f, c, s, e, l, st].map(x => x.error).find(Boolean);
     if (firstErr) { TN.missing = isMissingTable(firstErr); if (!TN.missing) TN.error = firstErr.message; }
     else {
       TN.missing = false;
       TN.funnels = f.data || []; TN.contacts = c.data || []; TN.sequences = s.data || []; TN.enroll = e.data || []; TN.log = l.data || [];
-      TN.settings = st.data || null; TN.keyInfo = (k.data && k.data[0]) || null;
+      TN.settings = st.data || null; TN.resend = k.data || null; TN.keyInfo = k.data && k.data.cle ? k.data : null;
       await loadStats();
       TN.loaded = true;
       autoRun();
@@ -156,11 +156,11 @@ VIEWS.tunnels = () => {
   if (!Cloud.user) return `<div class="info">🧲 Les tunnels fonctionnent seulement en mode en ligne : connecte-toi au tableau de bord.</div>`;
   if (TN.missing) return setupCard();
   if (!TN.loaded) { loadTunnels(); return `<div class="card empty">${TN.error ? `<div class="info err">${esc(TN.error)}</div><button class="btn" data-tn-reload>Réessayer</button>` : '⏳ Chargement des tunnels…'}</div>`; }
-  const tabs = [['tunnels', '🧲 Tunnels'], ['contacts', `👥 Contacts (${TN.contacts.length})`], ['sequences', '✉️ Séquences'], ['courriels', '⚙️ Courriels Brevo']];
+  const tabs = [['tunnels', '🧲 Tunnels'], ['contacts', `👥 Contacts (${TN.contacts.length})`], ['sequences', '✉️ Séquences'], ['courriels', '⚙️ Courriels']];
   const warn = !TN.keyInfo || !TN.settings || !TN.settings.expediteur_courriel || !TN.settings.adresse_postale;
   const body = TN.tab === 'contacts' ? contactsTab() : TN.tab === 'sequences' ? sequencesTab() : TN.tab === 'courriels' ? emailsTab() : funnelsTab();
   return `<div class="tn-tabs">${tabs.map(([k, l]) => `<button class="tn-tab ${TN.tab === k ? 'on' : ''}" data-tn-tab="${k}">${l}</button>`).join('')}<span class="sp"></span><button class="btn small" data-tn-reload title="Actualiser">↻</button></div>
-  ${warn && TN.tab !== 'courriels' ? `<div class="info warn small">⚙️ Les courriels automatiques ne partiront pas tant que Brevo n’est pas configuré. <a href="#tunnels" data-tn-tab="courriels">Configurer maintenant →</a></div>` : ''}
+  ${warn && TN.tab !== 'courriels' ? `<div class="info warn small">⚙️ Les courriels automatiques ne partiront pas tant que Resend n’est pas configuré. <a href="#tunnels" data-tn-tab="courriels">Configurer maintenant →</a></div>` : ''}
   ${body}`;
 };
 
@@ -465,29 +465,26 @@ Réponds UNIQUEMENT avec du JSON valide, sans texte autour : {"nom":"…","etape
 }
 const clipStr = (s, n) => String(s == null ? '' : s).slice(0, n);
 
-/* ---------- Onglet Courriels (Brevo) ---------- */
+/* ---------- Onglet Courriels (Resend) ---------- */
 function emailsTab() {
   const s = TN.settings || {};
   const tags = Array.from(new Set(TN.contacts.flatMap(c => c.etiquettes || []))).sort();
   const ready = TN.keyInfo && s.expediteur_courriel && s.adresse_postale;
   const due = TN.enroll.filter(x => x.statut === 'actif' && x.prochain_envoi && Date.parse(x.prochain_envoi) <= Date.now()).length;
   return `<div class="grid cols-2 tn-mail">
-  <div class="card"><h3>1. Connexion à Brevo ${TN.keyInfo ? '<span class="badge green">connecté</span>' : '<span class="badge orange">à faire</span>'}</h3>
+  <div class="card"><h3>1. Connexion à Resend ${TN.keyInfo ? '<span class="badge green">connecté</span>' : '<span class="badge orange">à faire</span>'}</h3>
     <ol class="small tn-steps">
-      <li>Crée un compte gratuit sur <a href="https://www.brevo.com/fr/" target="_blank" rel="noopener">brevo.com</a> (300 courriels par jour gratuits).</li>
-      <li>Menu <b>Expéditeurs, domaines et IP</b> → <b>Expéditeurs</b> → ajoute ton courriel et clique le lien de confirmation reçu.</li>
-      <li>Menu (ton nom en haut à droite) → <b>SMTP et API</b> → onglet <b>Clés API</b> → <b>Générer une nouvelle clé</b>. Copie-la (elle commence par <code>xkeysib-</code>).</li>
-      <li>Colle-la ci-dessous. Elle est cachée : même toi tu ne pourras plus la relire ici.</li>
-      <li>Important : menu <b>Sécurité</b> → <b>IP autorisées</b> → <b>Désactiver le blocage</b> pour l’API (l’adresse IP de Vercel change à chaque envoi).</li>
+      <li>Crée un compte gratuit sur <a href="https://resend.com/signup" target="_blank" rel="noopener">resend.com</a>.</li>
+      <li><b>Domains</b> → <b>Add Domain</b> → <code>stonyautomation.ca</code>. Resend te montre des lignes DNS : ajoute-les dans <b>Cloudflare</b> → DNS (nuage <b>gris</b>, « DNS only »), puis clique <b>Verify</b>.</li>
+      <li><b>API Keys</b> → <b>Create API Key</b> (accès « Full access » pour que « Vérifier la livraison » fonctionne). Copie la clé (elle commence par <code>re_</code>).</li>
+      <li><b>Vercel</b> → projet dashagency → Settings → Environment Variables → <code>RESEND_API_KEY</code> = ta clé, puis <b>Redeploy</b>. La clé reste sur le serveur : le navigateur ne la voit jamais.</li>
     </ol>
-    ${TN.keyInfo ? `<p class="small">Clé enregistrée : <code>••••${esc(TN.keyInfo.key_hint || '')}</code> · ${fmtDate(String(TN.keyInfo.updated_at).slice(0, 10))}</p>` : ''}
-    <div class="tn-row"><input type="password" id="bv-key" placeholder="${TN.keyInfo ? 'Nouvelle clé (pour la remplacer)' : 'xkeysib-…'}" autocomplete="off"><button class="btn primary" data-tn-savekey>Enregistrer la clé</button></div>
-    ${TN.keyInfo ? '<button class="btn small" data-tn-delkey>Retirer la clé</button>' : ''}
+    ${resendStatus()}
   </div>
   <div class="card"><h3>2. Expéditeur ${s.expediteur_courriel && s.adresse_postale ? '<span class="badge green">ok</span>' : '<span class="badge orange">à faire</span>'}</h3>
     <label>Nom affiché<input id="es-nom" value="${esc(s.expediteur_nom || 'Taoufik — Stony Automation')}"></label>
-    <label>Courriel d’envoi (le même que confirmé dans Brevo)<input id="es-mail" type="email" value="${esc(s.expediteur_courriel || '')}" placeholder="toi@exemple.com"></label>
-    <label>Adresse postale (obligatoire, Loi anti-pourriel)<input id="es-adr" value="${esc(s.adresse_postale || '')}" placeholder="Case postale ou adresse d’affaires, Trois-Rivières (Québec)"><small class="muted">La loi exige une adresse postale valide dans chaque courriel commercial. Une case postale convient.</small></label>
+    <label>Courriel d’envoi (sur ton domaine vérifié dans Resend)<input id="es-mail" type="email" value="${esc(s.expediteur_courriel || '')}" placeholder="contact@stonyautomation.ca"></label>
+    <label>Adresse postale complète (obligatoire, Loi anti-pourriel)<input id="es-adr" value="${esc(s.adresse_postale || '')}" placeholder="123 rue Exemple, Trois-Rivières (Québec) G9A 1A1"><small class="muted">Elle apparaît en bas de chaque courriel, avec le moyen de se désabonner. Une case postale convient.</small></label>
     <div class="tn-row"><button class="btn primary" data-tn-savesettings>Enregistrer</button><button class="btn" data-tn-test ${ready ? '' : 'disabled'}>📨 M’envoyer un essai</button></div>
     <div class="tn-row"><input id="tst-to" type="email" placeholder="Envoyer l’essai à une autre adresse (facultatif)"><button class="btn" data-tn-events ${TN.keyInfo ? '' : 'disabled'}>🔍 Vérifier la livraison</button></div>
     <div id="tn-diag"></div>
@@ -509,20 +506,34 @@ function emailsTab() {
     ${TN.log.map(l => `<tr><td class="small">${new Date(l.created_at).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' })}</td><td class="small">${esc(l.courriel || '')}</td><td class="small">${esc(l.sujet || '')}</td><td class="small">${esc(l.type || '')}</td><td>${l.statut === 'envoye' ? '<span class="badge green">envoyé</span>' : `<span class="badge red" title="${esc(l.erreur || '')}">erreur</span><div class="muted small">${esc(l.erreur || '')}</div>`}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucun envoi pour l’instant.</td></tr>'}
   </tbody></table></div></div>`;
 }
-const EV_FR = { requests: ['📤', 'Accepté par Brevo', ''], delivered: ['✅', 'Livré', 'green'], opened: ['👀', 'Ouvert', 'green'], uniqueOpened: ['👀', 'Ouvert', 'green'], clicks: ['🖱', 'Cliqué', 'green'], deferred: ['⏳', 'Retardé (nouvel essai automatique)', 'orange'], softBounces: ['↩️', 'Refusé temporairement (soft bounce)', 'orange'], hardBounces: ['⛔', 'Refusé définitivement (hard bounce)', 'red'], blocked: ['⛔', 'Bloqué par Brevo', 'red'], invalid: ['⛔', 'Adresse invalide', 'red'], spam: ['🚫', 'Marqué comme pourriel', 'red'], unsubscribed: ['🚪', 'Désabonné', 'orange'], error: ['⛔', 'Erreur', 'red'] };
+function resendStatus() {
+  const r = TN.resend;
+  if (!r) return '';
+  if (r.erreur && !r.cle) return `<div class="info err small">${esc(r.erreur)}</div>`;
+  if (!r.cle) return '<div class="info warn small">Aucune clé <code>RESEND_API_KEY</code> trouvée dans Vercel pour l’instant. Ajoute-la, redéploie, puis clique ↻.</div>';
+  if (r.limitee) return '<div class="info small">✅ Clé Resend trouvée (accès « envoi seulement » : le diagnostic de livraison est limité).</div>';
+  const dom = (r.domaines || []).find(d => d.nom === r.domaine);
+  const domTxt = !r.domaine ? 'Indique ton courriel d’envoi ci-contre.'
+    : !dom ? `⛔ Le domaine <b>${esc(r.domaine)}</b> n’est pas ajouté dans Resend (Domains → Add Domain).`
+    : dom.statut === 'verified' ? `✅ Domaine <b>${esc(r.domaine)}</b> vérifié.`
+    : `⏳ Domaine <b>${esc(r.domaine)}</b> : ${esc(dom.statut)}. Vérifie les lignes DNS dans Cloudflare, puis « Verify » dans Resend.`;
+  return `<div class="info small">✅ Clé Resend trouvée dans Vercel.<br>${domTxt}</div>`;
+}
+const EV_FR = { queued: ['⏳', 'En file', ''], scheduled: ['⏳', 'Programmé', ''], sent: ['📤', 'Accepté par Resend', ''], delivered: ['✅', 'Livré', 'green'], opened: ['👀', 'Ouvert', 'green'], clicked: ['🖱', 'Cliqué', 'green'], delivery_delayed: ['⏳', 'Retardé (nouvel essai automatique)', 'orange'], bounced: ['⛔', 'Refusé (adresse invalide ou boîte pleine)', 'red'], complained: ['🚫', 'Marqué comme pourriel', 'red'], failed: ['⛔', 'Échec', 'red'], suppressed: ['⛔', 'Bloqué (adresse déjà en échec)', 'red'], canceled: ['■', 'Annulé', 'orange'] };
 function deliveryDiag(r) {
-  const free = /@(gmail|googlemail|yahoo|hotmail|outlook|live|msn|icloud|me|videotron|sympatico|aol)\./i.test(r.expediteur || '');
-  const sender = (r.senders || []).find(x => String(x.email).toLowerCase() === String(r.expediteur || '').toLowerCase());
   const tips = [];
-  if (!sender) tips.push(`⛔ L’expéditeur <b>${esc(r.expediteur || '—')}</b> n’existe pas dans Brevo. Ajoute-le : Brevo → Expéditeurs, domaines et IP → Expéditeurs → Ajouter, puis clique le lien de confirmation reçu par courriel.`);
-  else if (!sender.active) tips.push(`⛔ L’expéditeur <b>${esc(r.expediteur)}</b> n’est pas encore confirmé dans Brevo : ouvre le courriel de confirmation de Brevo et clique le lien.`);
-  if (free) tips.push('⚠️ Ton expéditeur est une adresse gratuite (Gmail, Hotmail…). Brevo remplace l’adresse et les boîtes de réception envoient souvent ces courriels aux indésirables, surtout si tu t’envoies à toi-même. Fais un essai vers une <b>autre</b> adresse, et prévois ton propre domaine.');
+  if (!r.cle) tips.push(r.erreur ? esc(r.erreur) : '⛔ Clé <code>RESEND_API_KEY</code> absente dans Vercel.');
+  const dom = (r.domaines || []).find(d => d.nom === r.domaine);
+  if (r.domaines && r.domaine && !dom) tips.push(`⛔ Le domaine <b>${esc(r.domaine)}</b> n’existe pas dans Resend : Domains → Add Domain.`);
+  else if (dom && dom.statut !== 'verified') tips.push(`⏳ Le domaine <b>${esc(r.domaine)}</b> n’est pas encore vérifié (${esc(dom.statut)}). Vérifie les lignes DNS dans Cloudflare (nuage gris).`);
+  if (r.limitee) tips.push('ℹ️ Ta clé Resend est en « envoi seulement » : la liste des envois n’est pas lisible ici. Regarde l’onglet <b>Emails</b> de Resend, ou crée une clé « Full access ».');
+  else if (r.erreur && r.cle) tips.push(esc(r.erreur));
   const evs = r.events || [];
-  if (!evs.length) tips.push(`Aucun événement dans Brevo pour <b>${esc(r.email)}</b> sur 7 jours. Si tu viens d’envoyer, attends 1 à 2 minutes et réessaie. Sinon, l’envoi n’a jamais atteint Brevo.`);
+  if (r.events && !evs.length) tips.push(`Aucun envoi récent vers <b>${esc(r.email)}</b> dans Resend. Si tu viens d’envoyer, attends 1 minute et réessaie.`);
   const last = evs[0];
-  if (last && ['delivered', 'opened', 'uniqueOpened', 'clicks'].includes(last.event)) tips.push('✅ Le courriel est <b>livré</b> à ta boîte : regarde dans <b>Indésirables / Spam</b>, <b>Promotions</b> ou <b>Autres</b> (Outlook), et cherche « [TEST] ».');
-  return `<div class="info small" style="margin-top:10px">${tips.map(x => `<div style="margin:4px 0">${x}</div>`).join('')}</div>
-  ${evs.length ? `<div class="table-wrap"><table><thead><tr><th>Quand</th><th>Statut</th><th>Sujet</th><th>Raison</th></tr></thead><tbody>${evs.slice(0, 12).map(e => { const f = EV_FR[e.event] || ['•', e.event, '']; return `<tr><td class="small">${new Date(e.date).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' })}</td><td><span class="badge ${f[2]}">${f[0]} ${esc(f[1])}</span></td><td class="small">${esc(e.subject || '')}</td><td class="small">${esc(e.reason || '')}</td></tr>`; }).join('')}</tbody></table></div>` : ''}`;
+  if (last && ['delivered', 'opened', 'clicked'].includes(last.event)) tips.push('✅ Le courriel est <b>livré</b> : regarde aussi dans <b>Indésirables / Spam</b> ou <b>Promotions</b>, et cherche « [TEST] ».');
+  return `<div class="info small" style="margin-top:10px">${tips.map(x => `<div style="margin:4px 0">${x}</div>`).join('') || 'Rien à signaler.'}</div>
+  ${evs.length ? `<div class="table-wrap"><table><thead><tr><th>Quand</th><th>Statut</th><th>Sujet</th></tr></thead><tbody>${evs.map(e => { const f = EV_FR[e.event] || ['•', e.event, '']; return `<tr><td class="small">${new Date(e.date).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' })}</td><td><span class="badge ${f[2]}">${f[0]} ${esc(f[1])}</span></td><td class="small">${esc(e.subject || '')}</td></tr>`; }).join('')}</tbody></table></div>` : ''}`;
 }
 function broadcastCount() {
   const tag = $('#bc-tag') ? $('#bc-tag').value : '';
@@ -532,7 +543,7 @@ document.addEventListener('change', e => { if (e.target.id === 'bc-tag') $('#bc-
 
 /* ---------- Clics ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest && e.target.closest('[data-tn-tab],[data-tn-reload],[data-tn-new],[data-tn-edit],[data-tn-back],[data-tn-save],[data-tn-copy],[data-tn-toggle],[data-tn-del],[data-tn-prev],[data-tn-mobile],[data-tn-export],[data-tn-cdel],[data-tn-seqnew],[data-tn-seqai],[data-tn-seqedit],[data-tn-seqback],[data-tn-seqsave],[data-tn-seqdel],[data-tn-stepadd],[data-tn-stepdel],[data-tn-stepmove],[data-tn-steptest],[data-tn-savekey],[data-tn-delkey],[data-tn-savesettings],[data-tn-test],[data-tn-events],[data-tn-run],[data-tn-broadcast]');
+  const t = e.target.closest && e.target.closest('[data-tn-tab],[data-tn-reload],[data-tn-new],[data-tn-edit],[data-tn-back],[data-tn-save],[data-tn-copy],[data-tn-toggle],[data-tn-del],[data-tn-prev],[data-tn-mobile],[data-tn-export],[data-tn-cdel],[data-tn-seqnew],[data-tn-seqai],[data-tn-seqedit],[data-tn-seqback],[data-tn-seqsave],[data-tn-seqdel],[data-tn-stepadd],[data-tn-stepdel],[data-tn-stepmove],[data-tn-steptest],[data-tn-savesettings],[data-tn-test],[data-tn-events],[data-tn-run],[data-tn-broadcast]');
   if (!t) return;
   const d = t.dataset;
   const cur = () => TN.funnels.find(x => x.id === TN.editId);
@@ -585,16 +596,6 @@ document.addEventListener('click', async e => {
       const st = seq().etapes[+d.tnSteptest]; t.disabled = true;
       const r = await funnelApi('test', { sujet: st.sujet, corps: st.corps }); toast(`📨 Essai envoyé à ${r.to}`); t.disabled = false;
     }
-    else if (d.tnSavekey !== undefined) {
-      const k = $('#bv-key').value.trim(); if (!k) return;
-      if (!/^xkeysib-/.test(k)) toast('⚠ Une clé API Brevo commence normalement par « xkeysib- »');
-      const { error } = await sb().rpc('set_brevo_key', { p_key: k }); if (error) throw error;
-      $('#bv-key').value = ''; const { data } = await sb().rpc('get_brevo_key_info'); TN.keyInfo = (data && data[0]) || null; render(); toast('Clé Brevo enregistrée ✓');
-    }
-    else if (d.tnDelkey !== undefined) {
-      if (!t.classList.contains('confirm')) { t.classList.add('confirm'); t.textContent = 'Confirmer'; return; }
-      const { error } = await sb().rpc('delete_brevo_key'); if (error) throw error; TN.keyInfo = null; render(); toast('Clé retirée');
-    }
     else if (d.tnSavesettings !== undefined) {
       const row = { owner: Cloud.user.id, expediteur_nom: $('#es-nom').value.trim(), expediteur_courriel: $('#es-mail').value.trim(), adresse_postale: $('#es-adr').value.trim(), updated_at: new Date().toISOString() };
       if (row.expediteur_courriel && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.expediteur_courriel)) return toast('Courriel d’envoi invalide');
@@ -604,11 +605,11 @@ document.addEventListener('click', async e => {
     else if (d.tnTest !== undefined) {
       t.disabled = true; const to = ($('#tst-to') || {}).value || '';
       const r = await funnelApi('test', to ? { to } : {});
-      toast(`📨 Brevo a accepté l’essai pour ${r.to}. Attends 1 minute, puis clique « Vérifier la livraison ».`); t.disabled = false;
+      toast(`📨 Resend a accepté l’essai pour ${r.to}. Attends 1 minute, puis clique « Vérifier la livraison ».`); t.disabled = false;
     }
     else if (d.tnEvents !== undefined) {
       t.disabled = true; const to = ($('#tst-to') || {}).value || '';
-      const r = await funnelApi('events', to ? { email: to } : {}); t.disabled = false;
+      const r = await funnelApi('events', to ? { email: to } : {}); t.disabled = false; TN.resend = r;
       $('#tn-diag').innerHTML = deliveryDiag(r);
     }
     else if (d.tnRun !== undefined) { t.disabled = true; const r = await funnelApi('run'); toast(r.erreur ? `⚠ ${r.erreur}` : `${r.envoyes} courriel(s) envoyé(s)`); TN.loaded = false; await loadTunnels(true); }

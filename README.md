@@ -153,6 +153,7 @@ Ouvre ton projet, puis **Settings → Environment Variables**. Ajoute ces variab
 | `SUPABASE_URL` | la même adresse que `supabaseUrl` dans `config.js` |
 | `SUPABASE_ANON_KEY` | la même clé que `supabaseAnonKey` dans `config.js` |
 | `SUPABASE_SERVICE_ROLE_KEY` | la clé `service_role` ou `secret` copiée au point A.2 |
+| `RESEND_API_KEY` | ta clé Resend `re_…` (pour envoyer les courriels, voir « Tunnels et courriels ») |
 
 Ensuite, **redéploie** : onglet **Deployments**, bouton **⋯** sur le dernier déploiement, puis **Redeploy**.
 
@@ -189,8 +190,8 @@ Aucune configuration : ces deux sections apparaissent dans le menu après la mis
 2. Glisse les cartes d'une étape à l'autre : À contacter → Contacté → Rendez-vous prévu → Diagnostic proposé → Client.
 3. Clique sur une carte pour ouvrir sa fiche :
    - note chaque appel ou message dans l'**historique** (la relance est réglée automatiquement à +7 jours) ;
-   - demande à **Yahya** d'écrire le message (premier contact, relance, proposition de diagnostic…) puis clique **📤 Envoyer maintenant** (deux clics : le 2e confirme). Le courriel part par ton compte Brevo (le même que pour les tunnels) et s'ajoute tout seul à l'historique, avec une relance dans 7 jours. Tu peux encore le copier ou l'ouvrir dans ton logiciel de courriel, puis cliquer « Marquer comme envoyé » ;
-     - avant le premier envoi : onglet **🧲 Tunnels & courriels → ⚙️ Courriels Brevo** rempli (clé API, expéditeur confirmé, adresse postale). Chaque courriel se termine par ton nom, ton adresse et « répondez STOP » (Loi anti-pourriel). Les envois sont notés dans `email_log` (type `prospect`) ;
+   - demande à **Yahya** d'écrire le message (premier contact, relance, proposition de diagnostic…) puis clique **📤 Envoyer maintenant** (deux clics : le 2e confirme). Le courriel part par Resend (comme ceux des tunnels) et s'ajoute tout seul à l'historique, avec une relance dans 7 jours. Tu peux encore le copier ou l'ouvrir dans ton logiciel de courriel, puis cliquer « Marquer comme envoyé » ;
+     - avant le premier envoi : Resend configuré (voir « Tunnels et courriels » plus bas). Chaque courriel se termine par une seule ligne : ton nom, ton adresse postale et « répondez STOP » (Loi anti-pourriel). Yahya n'ajoute plus sa propre ligne de désabonnement. Les envois sont notés dans `email_log` (type `prospect`) ;
    - **Convertir en client** crée automatiquement le projet.
 4. Les relances du jour apparaissent sur le tableau de bord et dans une pastille du menu.
 
@@ -226,7 +227,7 @@ Sous chaque rapport, **💬 tes commentaires** puis « 🔄 Refaire avec mes com
 
 ⚙ **Paramètres et sauvegarde** → **🧹 Réinitialiser…** → coche ce que tu veux effacer → écris **EFFACER**.
 Une sauvegarde .json est téléchargée automatiquement avant (tu peux la réimporter avec « Importer une sauvegarde »).
-**Toujours gardés :** compte de connexion, clé API IA et modèles des agents, marque, paramètres, clé Brevo et expéditeur, réglages du blog.
+**Toujours gardés :** compte de connexion, clé API IA et modèles des agents, marque, paramètres, expéditeur, réglages du blog.
 
 ## 🔎 SEO et 📝 Blog
 
@@ -247,7 +248,13 @@ Les 3 derniers articles s'affichent aussi sur la landing page, avec des liens in
 
 **Une seule fois :**
 1. Supabase → **SQL Editor** → New query → colle **`supabase-tunnels.sql`** → **Run**.
-2. Tableau de bord → **🧲 Tunnels & courriels** → onglet **⚙️ Courriels Brevo** : suis les 4 étapes (compte Brevo gratuit, expéditeur confirmé, clé API, adresse postale), puis « M'envoyer un essai ».
+2. **Resend** (envoi des courriels) :
+   1. Crée un compte gratuit sur [resend.com](https://resend.com/signup).
+   2. **Domains → Add Domain** → `stonyautomation.ca`. Resend affiche 3 ou 4 lignes DNS (MX et TXT pour `send`, TXT `resend._domainkey`). Dans **Cloudflare → DNS → Add record**, copie-les une par une, **nuage gris (DNS only)**. Reviens dans Resend → **Verify** (quelques minutes, parfois plus).
+   3. Conseillé : ajoute aussi un TXT `_dmarc` = `v=DMARC1; p=none;` dans Cloudflare.
+   4. **API Keys → Create API Key**, accès **Full access** (pour le bouton « Vérifier la livraison »). Copie la clé `re_…`.
+   5. **Vercel** → projet → Settings → Environment Variables → `RESEND_API_KEY` = la clé (Production et Preview) → puis **Deployments → Redeploy**.
+3. Tableau de bord → **🧲 Tunnels & courriels** → onglet **⚙️ Courriels** : nom affiché, courriel d'envoi (`contact@stonyautomation.ca`), adresse postale complète, puis « M'envoyer un essai ».
 
 **Créer un tunnel :**
 1. **+ Nouveau tunnel** → choisis un modèle (📘 Guide gratuit ou 🩺 Diagnostic gratuit). La page et la séquence de courriels sont préremplies.
