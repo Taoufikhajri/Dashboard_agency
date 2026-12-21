@@ -16,6 +16,7 @@
 //   POST ?action=run              envoie maintenant les courriels dus
 //   POST ?action=test             courriel d'essai
 //   POST ?action=broadcast        courriel à tous les contacts d'une étiquette
+//   POST ?action=prospect         courriel 1 à 1 à un prospect (fiche Prospection)
 // =============================================================
 const crypto = require('crypto');
 
@@ -146,6 +147,21 @@ async function brevoSend(settings, to, mail, unsubUrl) {
 }
 async function logEmail(owner, contact, sujet, type, statut, erreur) {
   try { await db('POST', 'email_log', { owner, contact_id: contact && contact.id || null, courriel: contact && contact.courriel || null, sujet: clip(sujet, 300), type, statut, erreur: erreur ? clip(erreur, 500) : null }, 'return=minimal'); } catch (e) { }
+}
+
+/* ---------- Courriel 1 à 1 à un prospect (fiche Prospection) ---------- */
+// Style « courriel personnel » : pas de bandeau, juste le texte, une signature
+// et le pied de page exigé par la Loi anti-pourriel (identité + moyen de se retirer).
+function buildProspectEmail(settings, sujet, corps) {
+  const nom = settings.expediteur_nom || 'Stony Automation';
+  const adr = settings.adresse_postale || '';
+  const stop = 'Si vous ne souhaitez plus recevoir de courriels de ma part, répondez simplement « STOP ».';
+  const htmlContent = `<!DOCTYPE html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1F2933">
+<div style="max-width:620px">${bodyToHtml(corps)}
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7B8794">${esc(nom)}${adr ? ' · ' + esc(adr) : ''}<br>${esc(stop)}</p></div>
+</body></html>`;
+  const textContent = `${corps}\n\n--\n${nom}${adr ? ' · ' + adr : ''}\n${stop}`;
+  return { subject: sujet, htmlContent, textContent };
 }
 
 /* ---------- Envoi des étapes de séquence dues ---------- */
@@ -320,6 +336,26 @@ module.exports = async function handler(req, res) {
         catch (e) { erreurs++; erreur = erreur || e.message; await logEmail(user.id, c, mail.subject, 'diffusion', 'erreur', e.message); if (/Clé Brevo|expéditeur|unauthorized|Key not found|adresse IP/i.test(e.message)) break; }
       }
       return send(res, 200, { total: list.length, envoyes, erreurs, erreur });
+    }
+    if (action === 'prospect') {
+      const to = clip(b.to, 200).toLowerCase(), sujet = clip(b.sujet, 200), corps = clip(b.corps, 20000);
+      if (!EMAIL_RE.test(to)) return send(res, 400, { error: 'Le courriel du prospect est invalide. Corrige-le dans la fiche.' });
+      if (!sujet) return send(res, 400, { error: 'Il manque l’objet. Ajoute une ligne « Objet : … » en haut du message.' });
+      if (!corps) return send(res, 400, { error: 'Le message est vide.' });
+      const settings = await ownerSettings(user.id);
+      if (!settings.adresse_postale) return send(res, 400, { error: 'Adresse postale manquante (Tunnels → Courriels Brevo). La Loi anti-pourriel l’exige dans chaque courriel commercial.' });
+      const [desab] = await db('GET', `contacts?owner=eq.${q(user.id)}&courriel=ilike.${q(to.replace(/[%_]/g, ''))}&desabonne=eq.true&select=id&limit=1`) || [];
+      if (desab) return send(res, 409, { error: 'Cette personne s’est désabonnée de tes courriels : envoi bloqué.' });
+      const mail = buildProspectEmail(settings, sujet, corps);
+      const dest = { courriel: to, prenom: clip(b.prenom, 60), nom: clip(b.nom, 60) };
+      try {
+        const messageId = await brevoSend(settings, dest, mail, null);
+        await logEmail(user.id, dest, sujet, 'prospect', 'envoye');
+        return send(res, 200, { ok: true, to, messageId, expediteur: settings.expediteur_courriel });
+      } catch (e) {
+        await logEmail(user.id, dest, sujet, 'prospect', 'erreur', e.message);
+        return send(res, 502, { error: e.message });
+      }
     }
     return send(res, 400, { error: 'Action inconnue.' });
   } catch (e) {

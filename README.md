@@ -189,7 +189,8 @@ Aucune configuration : ces deux sections apparaissent dans le menu après la mis
 2. Glisse les cartes d'une étape à l'autre : À contacter → Contacté → Rendez-vous prévu → Diagnostic proposé → Client.
 3. Clique sur une carte pour ouvrir sa fiche :
    - note chaque appel ou message dans l'**historique** (la relance est réglée automatiquement à +7 jours) ;
-   - demande à **Yahya** d'écrire le message (premier contact, relance, proposition de diagnostic…) puis copie-le ou ouvre-le dans ton courriel. **Tu l'envoies toi-même**, puis clique « Marquer comme envoyé » ;
+   - demande à **Yahya** d'écrire le message (premier contact, relance, proposition de diagnostic…) puis clique **📤 Envoyer maintenant** (deux clics : le 2e confirme). Le courriel part par ton compte Brevo (le même que pour les tunnels) et s'ajoute tout seul à l'historique, avec une relance dans 7 jours. Tu peux encore le copier ou l'ouvrir dans ton logiciel de courriel, puis cliquer « Marquer comme envoyé » ;
+     - avant le premier envoi : onglet **🧲 Tunnels & courriels → ⚙️ Courriels Brevo** rempli (clé API, expéditeur confirmé, adresse postale). Chaque courriel se termine par ton nom, ton adresse et « répondez STOP » (Loi anti-pourriel). Les envois sont notés dans `email_log` (type `prospect`) ;
    - **Convertir en client** crée automatiquement le projet.
 4. Les relances du jour apparaissent sur le tableau de bord et dans une pastille du menu.
 
