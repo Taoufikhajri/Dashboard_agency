@@ -203,6 +203,11 @@ async function optin(req, res, base) {
   if (!EMAIL_RE.test(courriel)) return send(res, 400, { error: 'Le courriel ne semble pas valide.' });
   if (b.consentement !== true) return send(res, 400, { error: 'Merci de cocher la case de consentement.' });
   const champs = { prenom: clip(b.prenom, 60), nom: clip(b.nom, 80), telephone: clip(b.telephone, 40), entreprise: clip(b.entreprise, 160) };
+  // Formulaire du site : « Nom complet » → prénom + nom
+  if (!champs.prenom && champs.nom) { const [p, ...r] = champs.nom.split(/\s+/); champs.prenom = clip(p, 60); champs.nom = clip(r.join(' '), 80); }
+  const site = b.origine === 'site';
+  const extra = { secteur: clip(b.secteur, 80) || null, employes: clip(b.employes, 40) || null, besoin: clip(b.besoin, 2000) };
+  const source = (site ? 'Site web — ' : 'Tunnel : ') + clip(f.nom, 80);
   const tags = (Array.isArray(f.config && f.config.etiquettes) ? f.config.etiquettes : []).map(t => clip(t, 40)).filter(Boolean);
   const now = new Date().toISOString();
 
@@ -213,7 +218,7 @@ async function optin(req, res, base) {
     for (const [k, v] of Object.entries(champs)) if (v) upd[k] = v;
     [contact] = await db('PATCH', `contacts?id=eq.${q(old.id)}`, upd, 'return=representation');
   } else {
-    [contact] = await db('POST', 'contacts', { owner: f.owner, courriel, ...champs, etiquettes: tags, source: 'Tunnel : ' + f.nom, funnel_id: f.id, consentement: true, consentement_date: now }, 'return=representation');
+    [contact] = await db('POST', 'contacts', { owner: f.owner, courriel, ...champs, etiquettes: tags, source, funnel_id: f.id, consentement: true, consentement_date: now }, 'return=representation');
   }
   await event(f, 'inscription');
 
@@ -232,7 +237,7 @@ async function optin(req, res, base) {
   // Copie dans 🎯 Prospection (table « leads »)
   if (f.vers_prospection) {
     try {
-      await db('POST', 'leads', { nom: [champs.prenom, champs.nom].filter(Boolean).join(' ') || courriel, entreprise: champs.entreprise || '—', courriel, telephone: champs.telephone || null, besoin: `Inscrit au tunnel « ${f.nom} »`, consentement: true, source: 'Tunnel : ' + clip(f.nom, 80) }, 'return=minimal');
+      await db('POST', 'leads', { nom: [champs.prenom, champs.nom].filter(Boolean).join(' ') || courriel, entreprise: champs.entreprise || '—', courriel, telephone: champs.telephone || null, secteur: extra.secteur, employes: extra.employes, besoin: extra.besoin || `Inscrit au tunnel « ${f.nom} »`, consentement: true, source }, 'return=minimal');
     } catch (e) { /* table leads absente : pas grave */ }
   }
   return send(res, 200, { ok: true, courriel_envoye: !!(envoi && envoi.envoyes) });

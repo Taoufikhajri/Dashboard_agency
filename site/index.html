@@ -688,7 +688,13 @@
     document.getElementById('blog').hidden = false;
   }).catch(() => {});
 
-  // Formulaire → table « leads » de Supabase → section Prospection du tableau de bord
+  // Formulaire → tunnel « diagnostic-gratuit » du tableau de bord (🧲 Tunnels) :
+  // contact + étiquette + séquence de courriels + copie dans 🎯 Prospection.
+  // Si le tunnel n’est pas publié, on garde l’ancien chemin (table « leads » directe).
+  const TUNNEL = 'diagnostic-gratuit';
+  try { // une visite comptée par session dans les stats du tunnel
+    if (!sessionStorage.getItem('tn-vue')) { sessionStorage.setItem('tn-vue', '1'); fetch('/api/funnel?action=page&s=' + TUNNEL).catch(() => {}); }
+  } catch (e) {}
   const form = document.getElementById('lead-form'), msg = document.getElementById('f-msg');
   const show = (txt, ok) => { msg.className = 'f-msg ' + (ok ? 'ok' : 'err'); msg.innerHTML = txt; };
   const cfg = window.AGENCE_CONFIG || {};
@@ -711,8 +717,16 @@
     if (Date.now() - sentAt < 15000) return show('Votre demande vient déjà d’être envoyée. Merci!', true);
     const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Envoi…';
     let ok = false;
-    try { if (client) { const { error } = await client.from('leads').insert(data); ok = !error; if (error) console.warn(error.message); } }
-    catch (err) { console.warn(err); }
+    let viaTunnel = false;
+    try {
+      const r = await fetch('/api/funnel?action=optin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, slug: TUNNEL, origine: 'site', site_web: f.site_web.value }) });
+      if (r.ok) { ok = viaTunnel = true; }
+      else if (r.status === 400) { const j = await r.json().catch(() => ({})); btn.disabled = false; btn.textContent = 'Réserver mon diagnostic gratuit →'; return show(esc(j.error || 'Vérifiez les champs du formulaire.')); }
+    } catch (err) { console.warn(err); }
+    if (!viaTunnel) {
+      try { if (client) { const { error } = await client.from('leads').insert(data); ok = !error; if (error) console.warn(error.message); } }
+      catch (err) { console.warn(err); }
+    }
     btn.disabled = false; btn.textContent = 'Réserver mon diagnostic gratuit →';
     if (ok) {
       sentAt = Date.now(); form.reset();
