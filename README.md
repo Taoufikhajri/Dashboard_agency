@@ -266,6 +266,15 @@ Les 3 derniers articles s'affichent aussi sur la landing page, avec des liens in
 **Ce qui se passe ensuite :** chaque inscrit devient un **contact** (avec étiquettes), reçoit le 1er courriel tout de suite, puis les suivants selon les délais (envoi chaque matin vers 8 h et quand tu ouvres le tableau de bord). Il est aussi copié dans 🎯 Prospection si l'option est cochée.
 Chaque courriel contient ton adresse postale et un lien de désabonnement (Loi anti-pourriel). Les statistiques (visites, inscrits, taux de conversion) sont sur chaque carte de tunnel.
 
+## 📥 Boîte de réception
+
+Le menu **📥 Boîte de réception** montre les courriels reçus par Resend (ex. `contact@stonyautomation.ca`).
+- Il faut un domaine de réception configuré dans Resend (onglet **Receiving**) et une clé `RESEND_API_KEY` en **Full access** (une clé « envoi seulement » ne peut pas lire les courriels reçus).
+- Clique un courriel pour le lire. Le contenu HTML est affiché dans un cadre isolé (pas de scripts).
+- Si l'expéditeur est un prospect connu, tu peux noter la réponse dans son historique ou ouvrir sa fiche.
+- **Répondre** envoie la réponse par Resend, avec le message d'origine cité et ton pied de page. Elle reste dans le même fil chez le destinataire.
+- La liste se met à jour toutes les 3 minutes. « Lu / non lu » est gardé dans ton navigateur. Les pièces jointes s'ouvrent depuis Resend.
+
 ## 🌐 Site web (landing page)
 
 Ton site public est à l'adresse **`https://TON-SITE.vercel.app/site/`** (bouton « 🌐 Mon site » dans Prospection).

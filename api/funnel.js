@@ -24,6 +24,9 @@
 //   POST ?action=prospect         courriel 1 à 1 à un prospect (fiche Prospection)
 //   POST ?action=status           Resend configuré ? domaines vérifiés ?
 //   POST ?action=events           derniers envois vus par Resend (diagnostic)
+//   POST ?action=inbox            courriels reçus (Resend Receiving), 50 par page
+//   POST ?action=inbox_get        un courriel reçu complet (texte, html, pièces jointes)
+//   POST ?action=inbox_reply      répondre à un courriel reçu
 // =============================================================
 const crypto = require('crypto');
 
@@ -186,6 +189,17 @@ function buildProspectEmail(settings, sujet, corps) {
   const textContent = `${corps}\n\n--\n${foot.text}`;
   return { subject: sujet, htmlContent, textContent };
 }
+
+/* ---------- Courriels reçus (Resend Receiving) ---------- */
+const ID_RE = /^[0-9a-f-]{36}$/i;
+const addrOf = v => { const m = String(v || '').match(/<([^>]+)>/); return (m ? m[1] : String(v || '')).trim().toLowerCase(); };
+function inboxError(r) {
+  const m = (r.data && (r.data.message || r.data.name)) || '';
+  if (r.status === 401 && /restricted/i.test(m)) return 'Ta clé Resend est en « envoi seulement ». Pour lire les courriels reçus, crée une clé « Full access » dans Resend et remplace RESEND_API_KEY dans Vercel (puis Redeploy).';
+  if (r.status === 401 || r.status === 403) return 'Resend refuse la clé API (RESEND_API_KEY dans Vercel). ' + m;
+  return 'Resend : ' + (m || r.status);
+}
+const mapAtt = a => ({ nom: a.filename || 'pièce jointe', type: a.content_type || '', taille: a.size || 0 });
 
 /* ---------- Envoi des étapes de séquence dues ---------- */
 async function processDue(base, { owner, enrollmentId, limit = 60 } = {}) {
@@ -383,6 +397,54 @@ module.exports = async function handler(req, res) {
         return send(res, 200, { ok: true, to, messageId, expediteur: settings.expediteur_courriel });
       } catch (e) {
         await logEmail(user.id, dest, sujet, 'prospect', 'erreur', e.message);
+        return send(res, 502, { error: e.message });
+      }
+    }
+    if (action === 'inbox') {
+      if (!RESEND_KEY) return send(res, 400, { error: 'Clé Resend manquante : ajoute RESEND_API_KEY dans Vercel.' });
+      let path = '/emails/receiving?limit=50';
+      if (b.after && ID_RE.test(String(b.after))) path += '&after=' + q(b.after);
+      const r = await resendApi('GET', path);
+      if (!r.ok) return send(res, r.status === 401 ? 400 : 502, { error: inboxError(r) });
+      const list = (r.data.data || []).map(e => ({ id: e.id, de: e.from || '', a: e.to || [], sujet: e.subject || '', date: e.created_at, pj: (e.attachments || []).length }));
+      return send(res, 200, { list, plus: !!r.data.has_more });
+    }
+    if (action === 'inbox_get') {
+      if (!ID_RE.test(String(b.id || ''))) return send(res, 400, { error: 'Identifiant invalide.' });
+      const r = await resendApi('GET', '/emails/receiving/' + q(b.id));
+      if (!r.ok) return send(res, r.status === 404 ? 404 : r.status === 401 ? 400 : 502, { error: r.status === 404 ? 'Courriel introuvable.' : inboxError(r) });
+      const e = r.data;
+      return send(res, 200, {
+        id: e.id, de: e.from || '', a: e.to || [], cc: e.cc || [], repondre_a: e.reply_to || [], sujet: e.subject || '', date: e.created_at,
+        texte: clip(e.text, 200000), html: e.html ? String(e.html).slice(0, 1500000) : '', message_id: e.message_id || '',
+        pj: (e.attachments || []).map(mapAtt), auth: e.authentication || null
+      });
+    }
+    if (action === 'inbox_reply') {
+      if (!ID_RE.test(String(b.id || ''))) return send(res, 400, { error: 'Identifiant invalide.' });
+      const corps = clip(b.corps, 20000);
+      if (!corps) return send(res, 400, { error: 'La réponse est vide.' });
+      const settings = await ownerSettings(user.id);
+      if (!settings.adresse_postale || !settings.expediteur_courriel) return send(res, 400, { error: 'Courriel d’envoi ou adresse postale manquant (Tunnels → Courriels).' });
+      const r = await resendApi('GET', '/emails/receiving/' + q(b.id));
+      if (!r.ok) return send(res, 502, { error: inboxError(r) });
+      const o = r.data;
+      const to = addrOf((o.reply_to && o.reply_to[0]) || o.from);
+      if (!EMAIL_RE.test(to)) return send(res, 400, { error: 'Adresse de l’expéditeur illisible.' });
+      const sujet = clip(/^\s*(re|ré)\s*:/i.test(o.subject || '') ? o.subject : 'Re: ' + (o.subject || ''), 200);
+      const cite = String(o.text || '').split('\n').slice(0, 60).map(l => '> ' + l).join('\n');
+      const quand = o.created_at ? new Date(o.created_at).toLocaleString('fr-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }) : '';
+      const mail = buildProspectEmail(settings, sujet, corps + (cite ? `\n\nLe ${quand}, ${o.from} a écrit :\n${cite}` : ''));
+      const refs = o.message_id ? { 'In-Reply-To': o.message_id, References: o.message_id } : undefined;
+      try {
+        if (!RESEND_KEY) throw new Error('Clé Resend manquante : ajoute RESEND_API_KEY dans Vercel.');
+        const nom = String(settings.expediteur_nom || 'Stony Automation').replace(/[<>"]/g, '');
+        const s2 = await resendApi('POST', '/emails', { from: `${nom} <${settings.expediteur_courriel}>`, to: [to], reply_to: settings.expediteur_courriel, subject: mail.subject, html: mail.htmlContent, text: mail.textContent, headers: refs });
+        if (!s2.ok) throw new Error('Resend a refusé l’envoi : ' + ((s2.data && s2.data.message) || s2.status));
+        await logEmail(user.id, { courriel: to }, sujet, 'reponse', 'envoye');
+        return send(res, 200, { ok: true, to, sujet });
+      } catch (e) {
+        await logEmail(user.id, { courriel: to }, sujet, 'reponse', 'erreur', e.message);
         return send(res, 502, { error: e.message });
       }
     }
