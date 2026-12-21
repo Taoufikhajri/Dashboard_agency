@@ -5,7 +5,7 @@
    - le compte de connexion (Supabase Auth)
    - la clé API IA (provider_secrets, côté serveur) et les réglages du fournisseur
    - les agents (noms, modèles, consignes), la marque, les paramètres
-   - la clé Brevo et l'expéditeur, les réglages du blog
+   - l'expéditeur des courriels, les réglages du blog
    Une sauvegarde .json est téléchargée automatiquement avant d'effacer.
    ========================================================= */
 const RESET_LOCAL = ['projets', 'actions', 'temps', 'transactions', 'juridique', 'formations', 'ressources', 'notes', 'idees', 'reunions', 'prospects', 'diagnostics'];
@@ -29,7 +29,7 @@ function openReset() {
       <label class="rs-item"><input type="checkbox" id="rs-tunnels"><div><b>Tunnels, contacts et courriels</b><span>Pages de tunnel, contacts, séquences, statistiques, journal d’envoi et demandes du site. ⚠️ Tes listes de contacts seront perdues.</span></div></label>
       <label class="rs-item"><input type="checkbox" id="rs-blog"><div><b>Articles du blog</b><span>Tous les articles, publiés ou non. ⚠️ Les pages déjà indexées par Google disparaîtront.</span></div></label>` : ''}
     </div>
-    <div class="info small rs-keep">✅ <b>Toujours gardés :</b> ton compte de connexion, ta clé API IA et les modèles des agents, ta marque, tes paramètres (taux horaire…), ta clé Brevo et ton expéditeur, les réglages du blog.</div>
+    <div class="info small rs-keep">✅ <b>Toujours gardés :</b> ton compte de connexion, ta clé API IA et les modèles des agents, ta marque, tes paramètres (taux horaire…), ton expéditeur, les réglages du blog.</div>
     <label>Pour confirmer, écris <b>EFFACER</b><input id="rs-confirm" autocomplete="off" placeholder="EFFACER"></label>
     <div id="rs-msg"></div>
     <div class="modal-actions"><span class="sp"></span><button class="btn" data-close>Annuler</button><button class="btn danger" id="rs-go" disabled>Effacer maintenant</button></div>`);

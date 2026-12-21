@@ -1,9 +1,14 @@
 // =============================================================
 // Fonction serveur Vercel : /api/funnel
 //
-// Pages publiques des tunnels + inscriptions + courriels Brevo.
+// Pages publiques des tunnels + inscriptions + courriels (Resend).
 // Les tables Supabase restent privées : cette fonction utilise la clé
 // secrète SUPABASE_SERVICE_ROLE_KEY (variable Vercel, jamais dans le navigateur).
+//
+// Courriels : Resend (https://resend.com). Variable Vercel obligatoire :
+//   RESEND_API_KEY   clé API Resend (commence par re_), jamais dans le navigateur
+// L'expéditeur (nom, courriel, adresse postale) se règle dans
+// Tunnels → Courriels ; le domaine du courriel doit être vérifié dans Resend.
 //
 // Actions publiques (visiteurs) :
 //   GET  ?action=page&s=slug      contenu d'un tunnel publié (+ compte une visite)
@@ -17,6 +22,8 @@
 //   POST ?action=test             courriel d'essai
 //   POST ?action=broadcast        courriel à tous les contacts d'une étiquette
 //   POST ?action=prospect         courriel 1 à 1 à un prospect (fiche Prospection)
+//   POST ?action=status           Resend configuré ? domaines vérifiés ?
+//   POST ?action=events           derniers envois vus par Resend (diagnostic)
 // =============================================================
 const crypto = require('crypto');
 
@@ -82,15 +89,24 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-/* ---------- Courriels (Brevo) ---------- */
+/* ---------- Courriels (Resend) ---------- */
+const RESEND_KEY = process.env.RESEND_API_KEY || '';
+const RESEND = 'https://api.resend.com';
 const settingsCache = new Map();
 async function ownerSettings(owner) {
   if (settingsCache.has(owner)) return settingsCache.get(owner);
   const [s] = await db('GET', `email_settings?owner=eq.${q(owner)}&select=*`) || [];
-  const [k] = await db('GET', `brevo_secrets?owner=eq.${q(owner)}&select=api_key`) || [];
-  const out = { ...(s || {}), apiKey: k ? k.api_key : '' };
+  const out = { ...(s || {}) };
   settingsCache.set(owner, out);
   return out;
+}
+async function resendApi(method, path, body) {
+  const r = await fetch(RESEND + path, {
+    method, headers: { Authorization: 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json', 'User-Agent': 'stony-dashboard/1.0' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  return { ok: r.ok, status: r.status, data: j };
 }
 
 function fillVars(text, c) {
@@ -109,41 +125,50 @@ function bodyToHtml(text) {
     return `<p style="margin:0 0 16px">${h}</p>`;
   }).join('');
 }
+// Un seul pied de page (Loi anti-pourriel) : qui envoie, adresse postale complète, comment se retirer.
+function footerParts(settings, unsubUrl) {
+  const nom = settings.expediteur_nom || 'Stony Automation';
+  const adr = settings.adresse_postale || '';
+  const ident = nom + (adr ? ' · ' + adr : '');
+  const retrait = unsubUrl ? 'Pour ne plus recevoir nos courriels : ' : 'Pour ne plus recevoir de courriels de ma part, répondez « STOP ».';
+  return {
+    html: `${esc(ident)}<br>${esc(retrait)}${unsubUrl ? `<a href="${esc(unsubUrl)}" style="color:#7B8794">se désabonner</a>` : ''}`,
+    text: `${ident}\n${retrait}${unsubUrl || ''}`
+  };
+}
 function buildEmail(settings, contact, sujet, corps, unsubUrl) {
   const s = fillVars(sujet, contact), body = fillVars(corps, contact);
   const nom = settings.expediteur_nom || 'Stony Automation';
-  const adr = settings.adresse_postale || '';
-  const footer = `Vous recevez ce courriel parce que vous vous êtes inscrit(e) auprès de ${esc(nom)}.<br>${esc(nom)}${adr ? ' · ' + esc(adr) : ''}<br><a href="${esc(unsubUrl)}" style="color:#7B8794">Se désabonner</a>`;
+  const foot = footerParts(settings, unsubUrl);
+  const footer = foot.html;
   const htmlContent = `<!DOCTYPE html><html><body style="margin:0;background:#F5F3EF;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1F2933">
 <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #E4DED4">
 <div style="background:#1F2933;padding:18px 26px;color:#ffffff;font-size:18px;font-weight:bold">${esc(nom)}</div>
 <div style="padding:28px 26px;font-size:15.5px;line-height:1.6">${bodyToHtml(body)}</div></div>
 <div style="max-width:600px;margin:14px auto 0;font-size:12px;line-height:1.5;color:#7B8794;text-align:center">${footer}</div>
 </body></html>`;
-  const textContent = `${body}\n\n--\n${nom}${adr ? ' · ' + adr : ''}\nSe désabonner : ${unsubUrl}`;
+  const textContent = `${body}\n\n--\n${foot.text}`;
   return { subject: s, htmlContent, textContent };
 }
-async function brevoSend(settings, to, mail, unsubUrl) {
-  if (!settings.apiKey) throw new Error('Clé Brevo manquante (Tunnels → Courriels).');
+async function mailSend(settings, to, mail, unsubUrl) {
+  if (!RESEND_KEY) throw new Error('Clé Resend manquante : ajoute RESEND_API_KEY dans Vercel (Settings → Environment Variables), puis redéploie.');
   if (!settings.expediteur_courriel) throw new Error('Courriel d’expéditeur manquant (Tunnels → Courriels).');
-  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': settings.apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      sender: { name: settings.expediteur_nom || 'Stony Automation', email: settings.expediteur_courriel },
-      to: [{ email: to.courriel, name: [to.prenom, to.nom].filter(Boolean).join(' ') || undefined }],
-      subject: mail.subject, htmlContent: mail.htmlContent, textContent: mail.textContent,
-      headers: unsubUrl ? { 'List-Unsubscribe': `<${unsubUrl}>` } : undefined
-    })
+  const nom = String(settings.expediteur_nom || 'Stony Automation').replace(/[<>"]/g, '');
+  const headers = unsubUrl ? { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined;
+  const r = await resendApi('POST', '/emails', {
+    from: `${nom} <${settings.expediteur_courriel}>`,
+    to: [to.courriel], reply_to: settings.expediteur_courriel,
+    subject: mail.subject, html: mail.htmlContent, text: mail.textContent, headers
   });
   if (!r.ok) {
-    let m = ''; try { const j = await r.json(); m = j.message || j.code || ''; } catch (e) { }
-    if (/unrecognised IP|unrecognized IP|authorised_ips|not verified/i.test(m)) throw new Error('Brevo bloque l’adresse IP de Vercel (elle change à chaque envoi). Dans Brevo : Sécurité → IP autorisées → « Désactiver le blocage » pour l’API, puis réessaie.');
-    throw new Error('Brevo a refusé l’envoi' + (m ? ' : ' + m : ` (${r.status})`));
+    const m = (r.data && (r.data.message || r.data.name)) || '';
+    if (r.status === 401 || r.status === 403) throw new Error('Resend refuse la clé API (RESEND_API_KEY dans Vercel). ' + m);
+    if (/domain is not verified|not verified/i.test(m)) throw new Error('Le domaine de ' + settings.expediteur_courriel + ' n’est pas encore vérifié dans Resend (Domains). ' + m);
+    if (r.status === 429) throw new Error('Limite Resend atteinte (trop d’envois d’un coup ou quota du jour). ' + m);
+    throw new Error('Resend a refusé l’envoi' + (m ? ' : ' + m : ` (${r.status})`));
   }
-  let j = {}; try { j = await r.json(); } catch (e) { }
-  console.log('[brevo] accepté', r.status, j.messageId || '', '→', to.courriel.replace(/^(.{2}).*@/, '$1***@'));
-  return j.messageId || '';
+  console.log('[resend] accepté', r.status, r.data.id || '', '→', to.courriel.replace(/^(.{2}).*@/, '$1***@'));
+  return r.data.id || '';
 }
 async function logEmail(owner, contact, sujet, type, statut, erreur) {
   try { await db('POST', 'email_log', { owner, contact_id: contact && contact.id || null, courriel: contact && contact.courriel || null, sujet: clip(sujet, 300), type, statut, erreur: erreur ? clip(erreur, 500) : null }, 'return=minimal'); } catch (e) { }
@@ -151,16 +176,14 @@ async function logEmail(owner, contact, sujet, type, statut, erreur) {
 
 /* ---------- Courriel 1 à 1 à un prospect (fiche Prospection) ---------- */
 // Style « courriel personnel » : pas de bandeau, juste le texte, une signature
-// et le pied de page exigé par la Loi anti-pourriel (identité + moyen de se retirer).
+// et le même pied de page que les autres courriels (identité, adresse, « STOP »).
 function buildProspectEmail(settings, sujet, corps) {
-  const nom = settings.expediteur_nom || 'Stony Automation';
-  const adr = settings.adresse_postale || '';
-  const stop = 'Si vous ne souhaitez plus recevoir de courriels de ma part, répondez simplement « STOP ».';
+  const foot = footerParts(settings, null);
   const htmlContent = `<!DOCTYPE html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1F2933">
 <div style="max-width:620px">${bodyToHtml(corps)}
-<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7B8794">${esc(nom)}${adr ? ' · ' + esc(adr) : ''}<br>${esc(stop)}</p></div>
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7B8794">${foot.html}</p></div>
 </body></html>`;
-  const textContent = `${corps}\n\n--\n${nom}${adr ? ' · ' + adr : ''}\n${stop}`;
+  const textContent = `${corps}\n\n--\n${foot.text}`;
   return { subject: sujet, htmlContent, textContent };
 }
 
@@ -182,7 +205,7 @@ async function processDue(base, { owner, enrollmentId, limit = 60 } = {}) {
     const unsub = `${base}/api/funnel?action=unsub&c=${c.id}&t=${unsubToken(c.id)}`;
     const mail = buildEmail(settings, c, step.sujet, step.corps, unsub);
     try {
-      await brevoSend(settings, c, mail, unsub);
+      await mailSend(settings, c, mail, unsub);
       envoyes++;
       await logEmail(en.owner, c, mail.subject, 'sequence', 'envoye');
       const next = etapes[en.etape + 1];
@@ -194,7 +217,7 @@ async function processDue(base, { owner, enrollmentId, limit = 60 } = {}) {
       await logEmail(en.owner, c, mail.subject, 'sequence', 'erreur', e.message);
       // on réessaiera au prochain passage (dans 1 h minimum)
       await db('PATCH', `enrollments?id=eq.${q(en.id)}`, { prochain_envoi: new Date(Date.now() + 3600000).toISOString() }, 'return=minimal');
-      if (/Clé Brevo manquante|expéditeur manquant|unauthorized|Key not found|adresse IP/i.test(e.message)) break;
+      if (/Clé Resend|expéditeur manquant|refuse la clé|pas encore vérifié|Limite Resend/i.test(e.message)) break;
     }
   }
   return { traites: rows.length, envoyes, erreurs, erreur: details[0] || null };
@@ -304,22 +327,27 @@ module.exports = async function handler(req, res) {
       if (!EMAIL_RE.test(to)) return send(res, 400, { error: 'Courriel de destination invalide.' });
       const fake = { id: '00000000-0000-0000-0000-000000000000', courriel: to, prenom: b.prenom || 'Taoufik', entreprise: 'Entreprise Test' };
       const unsubUrl = `${base}/api/funnel?action=unsub&c=${fake.id}&t=exemple`;
-      const mail = buildEmail(settings, fake, '[TEST] ' + (b.sujet || 'Courriel d’essai'), b.corps || 'Bonjour {{prenom}},\n\nCeci est un courriel d’essai envoyé depuis ton tableau de bord Stony Automation. Si tu le reçois, Brevo est bien configuré. ✅', unsubUrl);
-      const messageId = await brevoSend(settings, fake, mail, unsubUrl);
+      const mail = buildEmail(settings, fake, '[TEST] ' + (b.sujet || 'Courriel d’essai'), b.corps || 'Bonjour {{prenom}},\n\nCeci est un courriel d’essai envoyé depuis ton tableau de bord Stony Automation. Si tu le reçois, Resend est bien configuré. ✅', unsubUrl);
+      const messageId = await mailSend(settings, fake, mail, unsubUrl);
       await logEmail(user.id, { courriel: to }, mail.subject, 'test', 'envoye');
       return send(res, 200, { ok: true, to, messageId, expediteur: settings.expediteur_courriel });
     }
-    if (action === 'events') {
+    if (action === 'status' || action === 'events') {
       const settings = await ownerSettings(user.id);
-      if (!settings.apiKey) return send(res, 400, { error: 'Clé Brevo manquante.' });
-      const email = clip(b.email || settings.expediteur_courriel || user.email, 200);
-      const h = { 'api-key': settings.apiKey, Accept: 'application/json' };
-      const ev = await fetch(`https://api.brevo.com/v3/smtp/statistics/events?limit=25&sort=desc&days=7&email=${q(email)}`, { headers: h });
-      let ej = {}; try { ej = await ev.json(); } catch (e) { }
-      if (!ev.ok) return send(res, 502, { error: 'Brevo : ' + (ej.message || ev.status) });
-      let senders = [];
-      try { const sr = await fetch('https://api.brevo.com/v3/senders', { headers: h }); const sj = await sr.json(); senders = (sj.senders || []).map(x => ({ email: x.email, active: x.active })); } catch (e) { }
-      return send(res, 200, { email, events: (ej.events || []).map(e => ({ date: e.date, event: e.event, subject: e.subject, reason: e.reason || '', from: e.from || '' })), senders, expediteur: settings.expediteur_courriel });
+      const exp = String(settings.expediteur_courriel || '').toLowerCase();
+      const out = { cle: !!RESEND_KEY, expediteur: exp, domaine: exp.split('@')[1] || '', domaines: null, limitee: false };
+      if (!RESEND_KEY) return send(res, 200, out);
+      const d = await resendApi('GET', '/domains');
+      if (d.ok) out.domaines = (d.data.data || []).map(x => ({ nom: x.name, statut: x.status }));
+      else if (d.status === 401 && /restricted/i.test((d.data && d.data.message) || '')) out.limitee = true;
+      else if (d.status === 401 || d.status === 403) { out.cle = false; out.erreur = 'Clé Resend refusée : ' + ((d.data && d.data.message) || d.status); }
+      if (action === 'status') return send(res, 200, out);
+      const email = clip(b.email || exp || user.email, 200).toLowerCase();
+      const l = await resendApi('GET', '/emails?limit=100');
+      if (!l.ok) return send(res, 200, { ...out, email, events: null, erreur: out.erreur || (out.limitee ? '' : 'Resend : ' + ((l.data && l.data.message) || l.status)) });
+      const events = (l.data.data || []).filter(e => (e.to || []).some(t => String(t).toLowerCase() === email)).slice(0, 12)
+        .map(e => ({ date: e.created_at, event: e.last_event || 'sent', subject: e.subject || '' }));
+      return send(res, 200, { ...out, email, events });
     }
     if (action === 'broadcast') {
       const sujet = clip(b.sujet, 200), corps = clip(b.corps, 20000), tag = clip(b.etiquette, 40);
@@ -332,8 +360,9 @@ module.exports = async function handler(req, res) {
       for (const c of list) {
         const unsubUrl = `${base}/api/funnel?action=unsub&c=${c.id}&t=${unsubToken(c.id)}`;
         const mail = buildEmail(settings, c, sujet, corps, unsubUrl);
-        try { await brevoSend(settings, c, mail, unsubUrl); envoyes++; await logEmail(user.id, c, mail.subject, 'diffusion', 'envoye'); }
-        catch (e) { erreurs++; erreur = erreur || e.message; await logEmail(user.id, c, mail.subject, 'diffusion', 'erreur', e.message); if (/Clé Brevo|expéditeur|unauthorized|Key not found|adresse IP/i.test(e.message)) break; }
+        await new Promise(r => setTimeout(r, 150));
+        try { await mailSend(settings, c, mail, unsubUrl); envoyes++; await logEmail(user.id, c, mail.subject, 'diffusion', 'envoye'); }
+        catch (e) { erreurs++; erreur = erreur || e.message; await logEmail(user.id, c, mail.subject, 'diffusion', 'erreur', e.message); if (/Clé Resend|expéditeur|refuse la clé|pas encore vérifié|Limite Resend/i.test(e.message)) break; }
       }
       return send(res, 200, { total: list.length, envoyes, erreurs, erreur });
     }
@@ -343,13 +372,13 @@ module.exports = async function handler(req, res) {
       if (!sujet) return send(res, 400, { error: 'Il manque l’objet. Ajoute une ligne « Objet : … » en haut du message.' });
       if (!corps) return send(res, 400, { error: 'Le message est vide.' });
       const settings = await ownerSettings(user.id);
-      if (!settings.adresse_postale) return send(res, 400, { error: 'Adresse postale manquante (Tunnels → Courriels Brevo). La Loi anti-pourriel l’exige dans chaque courriel commercial.' });
+      if (!settings.adresse_postale) return send(res, 400, { error: 'Adresse postale manquante (Tunnels → Courriels). La Loi anti-pourriel l’exige dans chaque courriel commercial.' });
       const [desab] = await db('GET', `contacts?owner=eq.${q(user.id)}&courriel=ilike.${q(to.replace(/[%_]/g, ''))}&desabonne=eq.true&select=id&limit=1`) || [];
       if (desab) return send(res, 409, { error: 'Cette personne s’est désabonnée de tes courriels : envoi bloqué.' });
       const mail = buildProspectEmail(settings, sujet, corps);
       const dest = { courriel: to, prenom: clip(b.prenom, 60), nom: clip(b.nom, 60) };
       try {
-        const messageId = await brevoSend(settings, dest, mail, null);
+        const messageId = await mailSend(settings, dest, mail, null);
         await logEmail(user.id, dest, sujet, 'prospect', 'envoye');
         return send(res, 200, { ok: true, to, messageId, expediteur: settings.expediteur_courriel });
       } catch (e) {

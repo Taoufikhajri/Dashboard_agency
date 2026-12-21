@@ -264,10 +264,10 @@ function openProspect(id) {
           <button class="btn small" id="pr-copy" ${draft ? '' : 'disabled'}>📋 Copier</button>
           ${canal === 'Courriel' && p.courriel ? `<button class="btn small" id="pr-mail" ${draft ? '' : 'disabled'}>✉️ Ouvrir dans le courriel</button>` : ''}
           <span class="sp"></span>
-          ${canal === 'Courriel' && p.courriel ? `<button class="btn small primary" id="pr-send" ${draft && PR.sending !== id ? '' : 'disabled'} title="Envoie le courriel directement avec Brevo, puis le note dans l’historique">${PR.sending === id ? '⏳ Envoi…' : '📤 Envoyer maintenant'}</button>` : ''}
+          ${canal === 'Courriel' && p.courriel ? `<button class="btn small primary" id="pr-send" ${draft && PR.sending !== id ? '' : 'disabled'} title="Envoie le courriel directement avec Resend, puis le note dans l’historique">${PR.sending === id ? '⏳ Envoi…' : '📤 Envoyer maintenant'}</button>` : ''}
           <button class="btn small primary" id="pr-sent" ${draft ? '' : 'disabled'}>✓ Marquer comme envoyé</button>
         </div>
-        <p class="muted small">Seuls l’entreprise, le prénom, le poste, la niche et l’historique sont envoyés à l’IA (pas de courriel ni de téléphone). « Envoyer maintenant » passe par ton compte Brevo (onglet Tunnels → Courriels Brevo) et ajoute ton nom, ton adresse et « répondez STOP » en bas du courriel.</p>
+        <p class="muted small">Seuls l’entreprise, le prénom, le poste, la niche et l’historique sont envoyés à l’IA (pas de courriel ni de téléphone). « Envoyer maintenant » passe par Resend (réglages dans Tunnels → Courriels) et ajoute en bas une seule ligne : ton nom, ton adresse postale et « répondez STOP ».</p>
       </div>
     </div>
 
@@ -363,7 +363,7 @@ async function writeProspectMessage(id) {
   const hist = p.historique.slice(-8).map(h => `- ${h.date} | ${h.type} | ${h.texte}`).join('\n') || '- aucun échange';
   const prenom = String(p.contact || '').trim().split(/\s+/)[0] || '';
   const regles = {
-    Courriel: `Format COURRIEL : la toute première ligne est « Objet : … » (court, concret). Corps de 80 à 130 mots. Termine par la signature ci-dessous, puis une ligne de désabonnement simple, par exemple : « Si vous préférez ne plus recevoir de messages de ma part, répondez simplement “non merci”. »`,
+    Courriel: `Format COURRIEL : la toute première ligne est « Objet : … » (court, concret). Corps de 80 à 130 mots. Termine par la signature ci-dessous. N’ajoute PAS de ligne de désabonnement ni d’adresse : elles sont ajoutées automatiquement en bas du courriel.`,
     LinkedIn: 'Format LINKEDIN : message privé de 50 à 80 mots, sans objet, sans signature formelle (prénom seulement).',
     SMS: `Format SMS : 1 à 3 phrases, moins de 300 caractères. Identifie-toi (Taoufik, ${m.nom || 'Stony Automation'}) et termine par « Répondez STOP pour ne plus recevoir de messages. »`
   }[canal];
