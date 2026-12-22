@@ -239,6 +239,8 @@ Une sauvegarde .json est téléchargée automatiquement avant (tu peux la réimp
 3. Le **score SEO** à droite se met à jour en direct, avec l'aperçu Google. Vise 80 % et plus.
 4. Relis, ajoute ton expérience personnelle et une image, puis **🚀 Publier**.
 
+**Images :** exécute une fois **`supabase-blog-images.sql`** dans Supabase. Ensuite, dans l'éditeur, « ⬆️ Téléverser une image » l'ajoute au texte et « ⬆️ Téléverser la couverture » remplit l'image de couverture. Les photos sont réduites à 1600 px automatiquement (JPEG, PNG, WebP ou GIF, 5 Mo maximum). Une image téléversée est publique pour quiconque a son lien.
+
 **Adresses publiques :** `/blog` (liste), `/blog/nom-article`, `/sitemap.xml`, `/robots.txt`, `/blog/feed.xml` (RSS).
 Les 3 derniers articles s'affichent aussi sur la landing page, avec des liens internes qui renforcent son autorité.
 
