@@ -206,6 +206,11 @@
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); font-size: 13px; font-weight: 600; color: #E4F0EA; margin-bottom: 22px; }
     .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #4FA883; animation: pulse 2s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(79,168,131,.7); } 70% { box-shadow: 0 0 0 10px rgba(79,168,131,0); } 100% { box-shadow: 0 0 0 0 rgba(79,168,131,0); } }
+    /* Halo qui suit la souris (sous le texte, ordinateur seulement) */
+    .hero-grid { position: relative; z-index: 1; }
+    .halo { position: absolute; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .4s;
+      background: radial-gradient(circle, rgba(127,196,164,.38) 0%, rgba(79,168,131,.18) 35%, transparent 70%); }
+    .halo.on { opacity: 1; }
     .hero-ticks { list-style: none; padding: 0; margin: 22px 0 0; display: flex; gap: 20px; flex-wrap: wrap; color: #9AA5B1; font-size: 14px; }
     .hero-ticks li::before { content: '✓ '; color: #7FC4A4; font-weight: 700; }
     .desk { background: #0F161C; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden; transform: perspective(1400px) rotateY(-6deg) rotateX(2deg); transition: transform .6s, opacity .7s; position: relative; }
@@ -342,7 +347,7 @@
 
 <main>
   <section class="hero">
-    <div class="glow g1"></div><div class="glow g2"></div>
+    <div class="glow g1"></div><div class="glow g2"></div><div class="halo" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="reveal">
         <span class="pill"><span class="dot"></span>Automatisation et IA · PME du Québec</span>
@@ -648,6 +653,31 @@
   addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 10), { passive: true });
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
   document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  // Halo qui suit la souris dans l'accroche (pas au doigt, ni si les animations sont réduites)
+  (() => {
+    const hero = document.querySelector('.hero'), halo = hero.querySelector('.halo');
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    let mx = 0, my = 0, x = 0, y = 0, raf = 0, last = 0;
+    const step = now => {
+      const r = hero.getBoundingClientRect(), tx = mx - r.left, ty = my - r.top;
+      const k = 1 - Math.exp(-(now - last) / 110); last = now; // même vitesse à 60 ou 144 Hz
+      x += (tx - x) * k; y += (ty - y) * k;
+      const fini = Math.abs(tx - x) + Math.abs(ty - y) < .5;
+      halo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      raf = fini ? 0 : requestAnimationFrame(step);
+    };
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || calme.matches) return halo.classList.remove('on');
+      mx = e.clientX; my = e.clientY;
+      if (!halo.classList.contains('on')) { // apparaît sous le curseur au lieu de traverser l'écran
+        const r = hero.getBoundingClientRect(); x = mx - r.left; y = my - r.top;
+        halo.classList.add('on');
+      }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => halo.classList.remove('on'));
+  })();
 
   // Calcul express
   const fmt$ = n => Math.round(n).toLocaleString('fr-CA') + ' $';
