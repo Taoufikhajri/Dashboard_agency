@@ -134,10 +134,11 @@ function postEditor(p) {
         ${spField('categorie', 'Catégorie', p, { select: BLOG_CATS })}
       </div>
       <label>Contenu (Markdown)<div class="sp-tools">
-        <button class="btn small" data-sp-ins="## ">H2</button><button class="btn small" data-sp-ins="### ">H3</button><button class="btn small" data-sp-wrap="**">Gras</button><button class="btn small" data-sp-ins="- ">• Liste</button><button class="btn small" data-sp-ins="[texte du lien](/site/#diagnostic)">🔗 Lien</button><button class="btn small" data-sp-ins="![description de l’image](https://)">🖼 Image</button><button class="btn small" data-sp-ins="> ">❝ Citation</button>
+        <button class="btn small" data-sp-ins="## ">H2</button><button class="btn small" data-sp-ins="### ">H3</button><button class="btn small" data-sp-wrap="**">Gras</button><button class="btn small" data-sp-ins="- ">• Liste</button><button class="btn small" data-sp-ins="[texte du lien](/site/#diagnostic)">🔗 Lien</button><button class="btn small" data-sp-ins="![description de l’image](https://)">🖼 Image (lien)</button><button type="button" class="btn small" data-bi-up="inline">⬆️ Téléverser une image</button><button class="btn small" data-sp-ins="> ">❝ Citation</button>
       </div><textarea data-sp="contenu" id="sp-contenu" rows="24" class="sp-content" placeholder="Écris ici. ## pour un sous-titre, **gras**, [lien](/site/#diagnostic)…">${esc(p.contenu || '')}</textarea></label>
       ${spField('extrait', 'Extrait (résumé affiché sur la page du blog)', p, { area: true, rows: 2, count: true })}
       ${spField('image_url', 'Image de couverture (lien https)', p, { ph: 'https://images.unsplash.com/…', help: 'Images gratuites : unsplash.com ou pexels.com (clic droit → Copier l’adresse de l’image). Format large 1200×675 idéal.' })}
+      <button type="button" class="btn small" data-bi-up="cover">⬆️ Téléverser la couverture</button>
       ${spField('image_alt', 'Texte alternatif de l’image', p, { ph: 'ex. : entrepreneur qui prépare une soumission sur tablette' })}
       <h3 class="sp-h">🔎 Apparence dans Google</h3>
       ${spField('meta_titre', 'Titre Google (méta-titre)', p, { count: true, ph: 'Laisse vide = titre + « | Stony Automation »' })}
