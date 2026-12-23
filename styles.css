@@ -1185,3 +1185,4 @@ html[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
   .vl-list { max-height: 190px; }
   .vl-body { padding: 16px; }
 }
+.vl-chat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
