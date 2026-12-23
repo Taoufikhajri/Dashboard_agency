@@ -188,7 +188,7 @@ VIEWS.reunions = () => {
 function newMeetingView() {
   const projets = db.projets.filter(p => p.statut !== 'Terminé');
   const defSec = (db.agents.find(a => a.key === 'rapports') || db.agents[0]).id;
-  const calls = n => n * db.agents.length + 1;
+  const calls = n => n * db.agents.filter(a => a.key !== 'veille').length + 1; // participants cochés par défaut
   return `
   <div class="rm-top"><button class="btn ghost-dark" data-rm-back>← Toutes les réunions</button></div>
   <div class="card rm-setup">
@@ -200,7 +200,7 @@ function newMeetingView() {
       <label class="full">Détails ou contexte (facultatif si un projet est choisi)<textarea name="sujet" placeholder="Ce que l’équipe doit savoir : situation, chiffres, contraintes…"></textarea></label>
       <label class="full">Ta question à l’équipe<textarea name="objectif" placeholder="ex. Quelle offre et quel prix proposer ? Que dois-je faire cette semaine ?"></textarea></label>
       <div class="full"><div class="lbl">Participants</div>
-        <div class="pick">${db.agents.map(a => `<label class="pick-item"><input type="checkbox" name="p" value="${a.id}" checked>${avatar(a, 'sm')}<span><b>${esc(a.nom)}</b><small>${esc(a.titre || '')}</small><small class="pick-model">🧠 ${esc(a.model || db.provider.modeleDefaut || 'modèle non choisi')}</small></span></label>`).join('')}</div>
+        <div class="pick">${db.agents.map(a => `<label class="pick-item"><input type="checkbox" name="p" value="${a.id}" ${a.key === 'veille' ? '' : 'checked'}>${avatar(a, 'sm')}<span><b>${esc(a.nom)}</b><small>${esc(a.titre || '')}</small><small class="pick-model">🧠 ${esc(a.model || db.provider.modeleDefaut || 'modèle non choisi')}</small></span></label>`).join('')}</div>
       </div>
       <label>Tours de parole
         <select name="tours"><option value="1">1 tour — rapide (${calls(1)} appels)</option><option value="2" selected>2 tours — ils réagissent entre eux (${calls(2)} appels)</option><option value="3">3 tours — approfondi (${calls(3)} appels)</option></select></label>
