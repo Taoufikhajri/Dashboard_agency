@@ -277,6 +277,13 @@ Le menu **📥 Boîte de réception** montre les courriels reçus par Resend (ex
 - **Répondre** envoie la réponse par Resend, avec le message d'origine cité et ton pied de page. Elle reste dans le même fil chez le destinataire.
 - La liste se met à jour toutes les 3 minutes. « Lu / non lu » est gardé dans ton navigateur. Les pièces jointes s'ouvrent depuis Resend.
 
+## ☀️ Veille du matin
+
+Dans **Agents IA → Veille du matin**, tu lis le rapport quotidien de l'agent de veille marketing (concurrents et idée du jour) et les 60 derniers rapports.
+
+- L'agent tourne dans Claude, comme tâche planifiée du projet. Il dépose un rapport par jour dans la table `veille_rapports` (fichier `supabase-veille.sql`). Il n'utilise pas tes jetons Yonsepo.
+- Pour changer l'heure ou les sujets, demande-le à Claude dans le projet.
+
 ## 🌐 Site web (landing page)
 
 Ton site public est à l'adresse **`https://TON-SITE.vercel.app/site/`** (bouton « 🌐 Mon site » dans Prospection).
