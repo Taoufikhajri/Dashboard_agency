@@ -282,7 +282,7 @@ Le menu **📥 Boîte de réception** montre les courriels reçus par Resend (ex
 Dans **Agents IA → Veille du matin**, tu lis le rapport quotidien de l'agent de veille marketing (concurrents et idée du jour) et les 60 derniers rapports.
 
 - L'agent tourne dans Claude, comme tâche planifiée du projet. Il dépose un rapport par jour dans la table `veille_rapports` (fichier `supabase-veille.sql`). Il n'utilise pas tes jetons Yonsepo.
-- **💬 Discuter de ce rapport** ouvre une discussion avec **Adam** dans Agents IA. Il connaît le rapport, tes projets et tes chiffres du mois, mais n'a pas accès à Internet. Chaque message utilise tes jetons Yonsepo. Adam est ajouté à ton équipe au premier clic ; il n'est pas coché par défaut dans les réunions.
+- **Adam**, dans Agents IA, reçoit la veille automatiquement : le dernier rapport complet et un résumé des 6 précédents, dans ses discussions, ses tâches et ses réunions. **💬 Discuter de ce rapport** ouvre une discussion sur un rapport précis. Adam n'a pas accès à Internet. Chaque message utilise tes jetons Yonsepo. Il n'est pas coché par défaut dans les réunions.
 - Pour changer l'heure ou les sujets, demande-le à Claude dans le projet.
 
 ## 🌐 Site web (landing page)
