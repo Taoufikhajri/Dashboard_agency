@@ -29,7 +29,7 @@ const WS_GROUPS = [
   { k: 'accueil', nom: 'Accueil', ico: 'home', items: ['dashboard'] },
   { k: 'travail', nom: 'Travail', ico: 'check', items: ['actions', 'projets', 'reunions', 'rapports', 'temps'] },
   { k: 'croissance', nom: 'Croissance', ico: 'growth', items: ['boite', 'prospection', 'diagnostics', 'tunnels', 'seo'] },
-  { k: 'ia', nom: 'Agents IA', ico: 'spark', items: ['agents', 'fournisseur'] },
+  { k: 'ia', nom: 'Agents IA', ico: 'spark', items: ['agents', 'veille', 'fournisseur'] },
   { k: 'gestion', nom: 'Gestion', ico: 'folder', items: ['finances', 'juridique', 'formations', 'ressources', 'notes', 'idees', 'charte'] }
 ];
 const WS = { lastInGroup: JSON.parse(localStorage.getItem('ws-last') || '{}'), collapsed: localStorage.getItem('ws-collapsed') === '1', drawerNext: false };
@@ -123,7 +123,8 @@ function paintWorkspace() {
 function railBadges() {
   const n = {
     travail: (typeof pendingProposals === 'function' ? pendingProposals().length : 0) + db.actions.filter(a => a.statut === 'À valider').length,
-    croissance: (typeof dueProspects === 'function' ? dueProspects().length : 0) + (typeof LEADS !== 'undefined' ? LEADS.list.length : 0) + (typeof bxUnread === 'function' ? bxUnread() : 0)
+    croissance: (typeof dueProspects === 'function' ? dueProspects().length : 0) + (typeof LEADS !== 'undefined' ? LEADS.list.length : 0) + (typeof bxUnread === 'function' ? bxUnread() : 0),
+    ia: typeof vlUnread === 'function' ? vlUnread() : 0
   };
   $$('.ws-gbtn[data-ws-group]').forEach(b => {
     let i = b.querySelector('.ws-rbadge'); const c = n[b.dataset.wsGroup] || 0;
