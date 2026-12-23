@@ -213,26 +213,27 @@
     .halo.on { opacity: 1; }
     .hero-ticks { list-style: none; padding: 0; margin: 22px 0 0; display: flex; gap: 20px; flex-wrap: wrap; color: #9AA5B1; font-size: 14px; }
     .hero-ticks li::before { content: '✓ '; color: #7FC4A4; font-weight: 700; }
-    .desk { background: #0F161C; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden; transform: perspective(1400px) rotateY(-6deg) rotateX(2deg); transition: transform .6s, opacity .7s; position: relative; }
-    .desk.in { transform: perspective(1400px) rotateY(-6deg) rotateX(2deg); }
-    .desk:hover { transform: perspective(1400px) rotateY(0) rotateX(0); }
-    .desk-bar { display: flex; align-items: center; gap: 6px; padding: 12px 14px; background: #161E26; border-bottom: 1px solid rgba(255,255,255,.06); }
-    .desk-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3E4C59; } .desk-bar i:first-child { background: #B86B3A; } .desk-bar i:nth-child(2) { background: #CBD2D9; } .desk-bar i:nth-child(3) { background: #4FA883; }
-    .desk-bar span { margin-left: 10px; font-size: 12px; color: #7B8794; }
-    .desk-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .desk-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .desk-kpis div { background: #1A232B; border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.05); }
-    .desk-kpis small { display: block; font-size: 11px; color: #7B8794; }
-    .desk-kpis b { font-family: Outfit; font-size: 21px; color: #fff; }
-    .desk-flow { display: flex; align-items: center; gap: 6px; }
-    .desk-flow .node { flex: 1; text-align: center; font-size: 12px; padding: 10px 6px; border-radius: 10px; background: #1A232B; color: #CBD2D9; border: 1px solid rgba(255,255,255,.06); }
-    .desk-flow .node.ai { background: rgba(47,111,87,.3); color: #E4F0EA; border-color: rgba(127,196,164,.35); }
-    .desk-flow .node.ok { background: rgba(79,168,131,.15); color: #7FC4A4; }
-    .desk-flow .arrow { width: 18px; height: 2px; background: linear-gradient(90deg, transparent, #4FA883); flex: none; }
-    .desk-list div { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #CBD2D9; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
-    .desk-list em { margin-left: auto; font-style: normal; font-size: 11px; color: #7FC4A4; background: rgba(79,168,131,.12); padding: 2px 8px; border-radius: 999px; }
-    .st { width: 8px; height: 8px; border-radius: 50%; flex: none; } .st.ok { background: #4FA883; } .st.wip { background: #E0A458; }
-    .desk-note { position: absolute; right: 12px; bottom: 8px; font-size: 10.5px; color: #52606D; }
+    /* Visuel d'accueil : le parcours d'un appel manqué, jusqu'à la visite au calendrier */
+    .call { background: #F5F3EF; color: var(--ink); border-radius: 6px; padding: 30px 32px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .call-title { font-family: Outfit; font-weight: 700; font-size: 25px; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 20px; }
+    .call-log { list-style: none; margin: 0; padding: 0; }
+    .call-log li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 13px 0; border-top: 1px solid #D9D2C6; }
+    .call-log time { font-family: Outfit; font-weight: 600; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .call-log b { display: block; font-size: 15px; font-weight: 600; line-height: 1.5; }
+    .call-log p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--slate); }
+    .call-log .missed time, .call-log .missed b { color: #9C4F22; }
+    .week { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--ink); margin-top: 8px; }
+    .week > div { padding: 9px 0 0; min-width: 0; border-left: 1px solid #D9D2C6; }
+    .week > div:first-child { border-left: 0; }
+    .week small { display: block; padding: 0 8px 7px; font-size: 12.5px; color: var(--slate); }
+    .week .slots { position: relative; height: 88px; }
+    .week i { position: absolute; left: 1px; right: 2px; background: #DDD6CA; border-bottom: 1px solid #F5F3EF; }
+    .week .new small { color: var(--ink); font-weight: 600; }
+    .week .visit { position: absolute; left: 0; right: 0; top: 14px; height: 50px; padding: 6px 8px; background: var(--moss); color: #fff; font-size: 12.5px; line-height: 1.45; }
+    .week .visit b { display: block; font-family: Outfit; font-size: 15px; font-weight: 600; line-height: 1.2; }
+    .call-note { margin: 12px 0 0; font-size: 12.5px; color: var(--slate); }
+    .call .visit { clip-path: inset(0 0 100% 0); transition: clip-path .5s cubic-bezier(.2,.8,.2,1) .8s; }
+    .call.in .visit { clip-path: inset(0); }
     .marquee-wrap { background: #161E26; padding: 26px 0 30px; border-top: 1px solid rgba(255,255,255,.05); }
     .marquee-title { text-align: center; color: #7B8794; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 16px; }
     .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
@@ -271,13 +272,13 @@
     .book h2 { text-transform: none; }
     .sticky-cta { display: none; }
     @media (max-width: 900px) {
-      .desk, .desk.in, .desk:hover { transform: none; } .who-grid { grid-template-columns: 1fr 1fr; } .calc-grid { grid-template-columns: 1fr; gap: 32px; }
+      .who-grid { grid-template-columns: 1fr 1fr; } .calc-grid { grid-template-columns: 1fr; gap: 32px; }
       .sticky-cta { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; text-align: center; background: var(--moss); color: #fff; padding: 15px; border-radius: 999px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.3); transform: translateY(150%); transition: transform .3s; }
       .sticky-cta.show { transform: none; }
       footer { padding-bottom: 90px; }
     }
-    @media (max-width: 520px) { .who-grid { grid-template-columns: 1fr; } .desk-kpis b { font-size: 16px; } .desk-flow .node { font-size: 10.5px; padding: 8px 4px; } .desk-flow .arrow { width: 8px; } }
-    @media (prefers-reduced-motion: reduce) { .track, .glow, .pill .dot { animation: none; } }
+    @media (max-width: 520px) { .who-grid { grid-template-columns: 1fr; } .call { padding: 24px 20px 20px; } .call-title { font-size: 21px; } .call-log li { grid-template-columns: 56px 1fr; gap: 12px; } .week .visit { padding: 6px 5px; } .week small { padding: 0 5px 7px; } }
+    @media (prefers-reduced-motion: reduce) { .track, .glow, .pill .dot { animation: none; } .call .visit { clip-path: none; transition: none; } }
 
     /* Icônes IA modernes */
     .ai-ico { position: relative; width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 18px; color: #fff;
@@ -359,26 +360,22 @@
         </div>
         <ul class="hero-ticks"><li>30 minutes</li><li>Sans engagement</li><li>En Mauricie ou en visio</li></ul>
       </div>
-      <div class="desk reveal" aria-label="Aperçu d’un tableau de bord automatisé (exemple)">
-        <div class="desk-bar"><i></i><i></i><i></i><span>Tableau de bord · exemple</span></div>
-        <div class="desk-body">
-          <div class="desk-kpis">
-            <div><small>Heures récupérées</small><b data-count="7.5" data-suffix=" h/sem.">0</b></div>
-            <div><small>Appels rappelés</small><b data-count="100" data-suffix=" %">0</b></div>
-            <div><small>Soumissions</small><b data-count="3" data-prefix="× ">0</b></div>
-          </div>
-          <div class="desk-flow">
-            <div class="node">📞 Appel manqué</div><div class="arrow"></div>
-            <div class="node ai">🤖 Réponse IA en 30 s</div><div class="arrow"></div>
-            <div class="node ok">📅 Rendez-vous fixé</div>
-          </div>
-          <div class="desk-list">
-            <div><span class="st ok"></span>Soumission envoyée · Toiture, Trois-Rivières<em>auto</em></div>
-            <div><span class="st ok"></span>Relance client J+3 envoyée<em>auto</em></div>
-            <div><span class="st wip"></span>Rapport d’entretien en rédaction<em>IA</em></div>
-          </div>
+      <div class="call reveal" role="group" aria-label="Exemple : un appel manqué devient une visite au calendrier">
+        <p class="call-title">Un appel manqué, mardi soir</p>
+        <ol class="call-log">
+          <li class="missed"><time>17 h 42</time><div><b>Appel manqué</b><p>Vous êtes encore sur le chantier.</p></div></li>
+          <li><time>17 h 42</time><div><b>Texto envoyé automatiquement</b><p>« Bonjour! On est sur un chantier. Quel est votre besoin et votre adresse? »</p></div></li>
+          <li><time>17 h 49</time><div><b>Le client répond</b><p>« Bardeaux à refaire, 1 étage, à Cap-de-la-Madeleine. »</p></div></li>
+          <li><time>17 h 50</time><div><b>Visite ajoutée à votre calendrier</b></div></li>
+        </ol>
+        <div class="week" aria-hidden="true">
+          <div><small>Lun.</small><div class="slots"><i style="top:0;height:62px"></i></div></div>
+          <div><small>Mar.</small><div class="slots"><i style="top:0;height:88px"></i></div></div>
+          <div><small>Mer.</small><div class="slots"><i style="top:0;height:40px"></i><i style="top:52px;height:36px"></i></div></div>
+          <div class="new"><small>Jeu.</small><div class="slots"><div class="visit"><b>10 h</b>Visite</div></div></div>
+          <div><small>Ven.</small><div class="slots"><i style="top:26px;height:62px"></i></div></div>
         </div>
-        <small class="desk-note">Illustration d’exemple</small>
+        <p class="call-note">Exemple fictif</p>
       </div>
     </div>
   </section>
@@ -459,11 +456,11 @@
       <div class="svc rev reveal">
         <div class="svc-visual">
           <div class="chat">
-            <div class="bubble sys">📞 Appel manqué · 17 h 42</div>
+            <div class="bubble sys">Appel manqué · 17 h 42</div>
             <div class="bubble out">Bonjour! Ici Toitures Mauricie. On est sur un chantier : pour une soumission, quel est votre besoin et votre adresse?</div>
             <div class="bubble in">Bardeaux à refaire, 1 étage, à Cap-de-la-Madeleine.</div>
             <div class="bubble out">Parfait! Un estimateur peut passer jeudi à 10 h. Ça vous convient?</div>
-            <div class="bubble sys">✅ Rendez-vous ajouté au calendrier</div>
+            <div class="bubble sys">Rendez-vous ajouté au calendrier</div>
           </div>
         </div>
         <div>
@@ -643,8 +640,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const telHref = t => 'tel:' + t.replace(/[^\d+]/g, '');
   const lines = [];
-  if (CONTACT.telephone) lines.push(`<a href="${telHref(CONTACT.telephone)}">📞 ${esc(CONTACT.telephone)}</a>`);
-  if (CONTACT.courriel) lines.push(`<a href="mailto:${esc(CONTACT.courriel)}">✉️ ${esc(CONTACT.courriel)}</a>`);
+  if (CONTACT.telephone) lines.push(`<a href="${telHref(CONTACT.telephone)}">${esc(CONTACT.telephone)}</a>`);
+  if (CONTACT.courriel) lines.push(`<a href="mailto:${esc(CONTACT.courriel)}">${esc(CONTACT.courriel)}</a>`);
   document.getElementById('contact-line').innerHTML = lines.join('');
   document.getElementById('footer-contact').innerHTML = lines.join('') || '<a href="#diagnostic">Formulaire de contact</a>';
 
@@ -692,16 +689,6 @@
   }
   [ch, ct, ca].forEach(x => x.addEventListener('input', calc)); calc();
 
-  // Compteurs animés du tableau de bord d'exemple
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const end = +el.dataset.count, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '', dec = String(end).includes('.') ? 1 : 0;
-    const fmtN = v => pre + v.toLocaleString('fr-CA', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmtN(end); return; }
-    const t0 = performance.now(), dur = 1600;
-    const step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = fmtN(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-
   // Bouton fixe sur mobile (caché quand le formulaire est visible)
   const sticky = document.querySelector('.sticky-cta'), formSec = document.getElementById('diagnostic');
   addEventListener('scroll', () => {
@@ -714,7 +701,7 @@
   fetch('/api/blog?json=1').then(r => r.ok ? r.json() : []).then(list => {
     if (!Array.isArray(list) || !list.length) return;
     const g = document.getElementById('bh-grid');
-    g.innerHTML = list.map(p => `<a class="bh" href="/blog/${esc(p.slug)}"><div class="im">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.image_alt)}" loading="lazy">` : '✦'}</div><div class="bd">${p.categorie ? `<span class="cat">${esc(p.categorie)}</span>` : ''}<h3>${esc(p.titre)}</h3><p>${esc(p.extrait)}</p><small>${new Date(p.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })} · ${p.minutes} min</small></div></a>`).join('');
+    g.innerHTML = list.map(p => `<a class="bh" href="/blog/${esc(p.slug)}"><div class="im">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.image_alt)}" loading="lazy">` : ''}</div><div class="bd">${p.categorie ? `<span class="cat">${esc(p.categorie)}</span>` : ''}<h3>${esc(p.titre)}</h3><p>${esc(p.extrait)}</p><small>${new Date(p.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })} · ${p.minutes} min</small></div></a>`).join('');
     document.getElementById('blog').hidden = false;
   }).catch(() => {});
 
