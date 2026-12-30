@@ -209,7 +209,7 @@ async function sitemap(req, res) {
   let funnels = []; try { funnels = await db('funnels?select=slug,updated_at&actif=eq.true&limit=200'); } catch (e) { }
   const u = (loc, mod, pr) => `<url><loc>${esc(loc)}</loc>${mod ? `<lastmod>${new Date(mod).toISOString().slice(0, 10)}</lastmod>` : ''}<priority>${pr}</priority></url>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[
-    u(base + home(base), null, '1.0'), u(base + '/blog', posts[0] && posts[0].publie_le, '0.8'),
+    u(base + home(base), null, '1.0'), u(base + '/stony-maint', null, '0.9'), u(base + '/blog', posts[0] && posts[0].publie_le, '0.8'),
     ...posts.map(p => u(`${base}/blog/${p.slug}`, p.updated_at || p.publie_le, '0.7')),
     ...funnels.map(f => u(`${base}/f/${f.slug}`, f.updated_at, '0.5')),
     u(base + home(base) + 'confidentialite.html', null, '0.2')

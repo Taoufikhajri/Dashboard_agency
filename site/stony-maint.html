@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stony Maint : logiciel GMAO en français pour les PME</title>
+  <meta name="description" content="Stony Maint réunit vos équipements, bons de travail, entretiens préventifs et pièces dans une GMAO en français, faite à Trois-Rivières. Demandez une démo.">
+  <link rel="canonical" href="https://stonyautomation.ca/stony-maint">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stony Maint : la GMAO en français pour les PME du Québec">
+  <meta property="og:description" content="Vos machines, vos bons de travail et vos pièces au même endroit.">
+  <meta property="og:url" content="https://stonyautomation.ca/stony-maint">
+  <meta property="og:image" content="https://stonyautomation.ca/images/stony-maint/accueil.webp">
+  <meta property="og:locale" content="fr_CA">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Stony Maint","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr-CA","url":"https://stonyautomation.ca/stony-maint","image":"https://stonyautomation.ca/images/stony-maint/accueil.webp","description":"Logiciel de gestion de la maintenance (GMAO) en français : équipements, bons de travail, entretien préventif, pièces et rapports.","publisher":{"@type":"Organization","name":"Stony Automation","url":"https://stonyautomation.ca/"}}
+  </script>
+  <meta name="theme-color" content="#1F2933">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#1F2933; --ink-2:#323F4B; --slate:#52606D; --stone:#F5F3EF; --line:#E4DED4; --moss:#2F6F57; --moss-soft:#E4F0EA; --ambre:#F2B632; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:#fff; line-height:1.6; -webkit-font-smoothing:antialiased; }
+    h1,h2,h3 { font-family:Outfit,Inter,sans-serif; line-height:1.14; margin:0 0 .5em; letter-spacing:-.01em; text-wrap:balance; }
+    h1 { font-size:clamp(34px,4.6vw,56px); font-weight:800; }
+    h2 { font-size:clamp(27px,3.2vw,38px); font-weight:700; }
+    h3 { font-size:20px; font-weight:600; }
+    p { margin:0 0 1em; }
+    a { color:var(--moss); }
+    a:focus-visible, summary:focus-visible { outline:3px solid var(--ambre); outline-offset:3px; border-radius:6px; }
+    img { max-width:100%; height:auto; display:block; }
+    .wrap { width:min(1140px,92vw); margin:0 auto; }
+    .lead { font-size:19px; color:var(--slate); max-width:62ch; }
+    .btn { display:inline-flex; align-items:center; padding:15px 26px; border-radius:999px; font-weight:600; font-size:16px; text-decoration:none; transition:transform .15s,background .15s; }
+    .btn.primary { background:var(--moss); color:#fff; } .btn.primary:hover { background:#275e4a; transform:translateY(-2px); }
+    .btn.glass { color:#fff; border:1px solid rgba(255,255,255,.28); } .btn.glass:hover { background:rgba(255,255,255,.1); }
+    .btn.light { background:#fff; color:var(--ink); } .btn.light:hover { transform:translateY(-2px); }
+    section { padding:88px 0; scroll-margin-top:74px; }
+
+    header { position:sticky; top:0; z-index:50; background:rgba(22,30,38,.94); }
+    .nav { display:flex; align-items:center; justify-content:space-between; height:74px; gap:20px; }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:Outfit,Inter,sans-serif; font-size:21px; font-weight:700; color:#fff; white-space:nowrap; }
+    .logo i { font-style:normal; font-weight:500; color:#7FC4A4; }
+    .menu { display:flex; gap:28px; align-items:center; }
+    .menu a { color:#CBD2D9; text-decoration:none; font-weight:500; font-size:15px; } .menu a:hover { color:#fff; }
+    .menu a.btn { color:#fff; padding:11px 20px; font-size:14px; white-space:nowrap; }
+
+    .hero { background:radial-gradient(1100px 560px at 70% 0,#23463a,transparent 62%),linear-gradient(180deg,#161E26,#1F2933); color:#F5F3EF; padding:72px 0 0; }
+    .hero-txt { max-width:820px; }
+    .prod { display:flex; align-items:center; gap:14px; font-family:Outfit,Inter,sans-serif; font-weight:700; font-size:24px; color:#fff; margin-bottom:26px; }
+    .prod span { background:#fff; border-radius:12px; padding:8px; } .prod img { width:34px; height:34px; }
+    .hero .lead { color:#CBD2D9; }
+    .ctas { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
+    .ecran { margin-top:56px; border-radius:16px 16px 0 0; overflow:hidden; border:1px solid rgba(255,255,255,.16); border-bottom:0; box-shadow:0 -10px 80px rgba(79,168,131,.22); }
+    .note { font-size:13.5px; color:#697683; margin:14px 0 0; }
+
+    .rang { display:grid; grid-template-columns:1.35fr 1fr; gap:60px; align-items:center; }
+    .rang + .rang { margin-top:96px; }
+    .rang.inv { grid-template-columns:1fr 1.35fr; } .rang.inv .vis { order:2; }
+    .vis img { border-radius:14px; border:1px solid var(--line); box-shadow:0 18px 44px rgba(31,41,51,.13); }
+    .vis.tel { background:var(--moss-soft); border-radius:24px; padding:44px 20px 0; height:500px; overflow:hidden; }
+    .vis.tel img { width:290px; margin:0 auto; border:8px solid var(--ink); border-radius:34px; }
+    .rang p { color:var(--slate); }
+    .checks { list-style:none; padding:0; margin:18px 0 0; }
+    .checks li { padding:7px 0 7px 32px; position:relative; color:var(--ink-2); }
+    .checks li::before { content:''; position:absolute; left:0; top:10px; width:20px; height:20px; border-radius:50%; background:var(--moss) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+
+    .ia { background:var(--ink); color:#F5F3EF; }
+    .ia .lead { color:#CBD2D9; }
+    .trio { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; margin-top:44px; }
+    .trio div { border-top:3px solid var(--ambre); padding-top:18px; }
+    .ia .trio p { color:#CBD2D9; margin:0; } .ia .garde { margin:40px 0 0; color:#AEB9C3; font-size:15px; }
+
+    .aussi { background:var(--stone); }
+    .liste { display:grid; grid-template-columns:repeat(2,1fr); column-gap:60px; margin-top:34px; }
+    .liste div { padding:18px 0; border-top:1px solid #D9D1C3; } .liste p { margin:0; color:var(--slate); } .liste h3 { margin-bottom:4px; font-size:18px; }
+
+    .etapes { list-style:none; counter-reset:e; padding:0; margin:40px 0 0; display:grid; grid-template-columns:repeat(3,1fr); gap:36px; }
+    .etapes li { counter-increment:e; } .etapes li::before { content:counter(e); font-family:Outfit,Inter,sans-serif; font-weight:800; font-size:44px; line-height:1; color:var(--moss); display:block; margin-bottom:14px; }
+    .etapes p { color:var(--slate); margin:0; }
+
+    .faq { max-width:820px; padding-top:0; }
+    details { border-bottom:1px solid var(--line); }
+    summary { list-style:none; cursor:pointer; padding:20px 40px 20px 0; font-family:Outfit,Inter,sans-serif; font-size:19px; font-weight:600; position:relative; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { content:'+'; position:absolute; right:6px; top:14px; font-size:28px; font-weight:400; color:var(--moss); }
+    details[open] summary::after { content:'–'; }
+    details p { color:var(--slate); }
+
+    .fin { background:linear-gradient(120deg,#2F6F57,#1d4a3a); color:#fff; padding:72px 0; } .fin p { color:#E4F0EA; font-size:18px; max-width:56ch; }
+    footer { background:#161E26; color:#9AA5B1; padding:34px 0; font-size:14px; } footer .wrap { display:flex; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; }
+    footer a { color:#CBD2D9; text-decoration:none; margin-left:18px; } footer a:first-child { margin-left:0; } footer a:hover { color:#fff; }
+
+    @media (max-width:900px) {
+      section { padding:64px 0; } .hero { padding:48px 0 0; }
+      .menu a:not(.btn) { display:none; }
+      .rang,.rang.inv,.trio,.etapes,.liste { grid-template-columns:1fr; } .rang,.rang.inv { gap:30px; } .rang.inv .vis { order:0; } .rang + .rang { margin-top:64px; }
+      .trio,.etapes { gap:30px; } .ecran { margin-top:40px; }
+    }
+    @media (max-width:520px) { .logo { font-size:17px; gap:8px; } .menu a.btn { padding:9px 14px; } .vis.tel { height:430px; } .vis.tel img { width:250px; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .btn { transition:none; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/site/" aria-label="Stony Automation, accueil">
+      <svg width="34" height="34" viewBox="4 4 56 58" aria-hidden="true"><polygon points="18,18 34,8 30,28" fill="#F5F3EF"/><polygon points="34,8 52,16 42,36 30,28" fill="#E4DED4"/><polygon points="52,16 56,38 42,36" fill="#CBD2D9"/><polygon points="56,38 44,56 42,36" fill="#9AA5B1"/><polygon points="44,56 22,58 26,44 42,36" fill="#7B8794"/><polygon points="22,58 10,40 26,44" fill="#9AA5B1"/><polygon points="10,40 18,18 30,28 26,44" fill="#CBD2D9"/><polygon points="30,28 42,36 26,44" fill="#4FA883"/></svg>
+      <span>Stony <i>Automation</i></span>
+    </a>
+    <nav class="menu" aria-label="Navigation principale">
+      <a href="#fonctions">Fonctions</a><a href="#ia">Assistant IA</a><a href="#faq">FAQ</a><a href="/blog">Blog</a>
+      <a class="btn primary" href="/?demo=stony-maint#diagnostic">Demander une démo</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-txt">
+        <div class="prod"><span><img src="/images/stony-maint/logo.svg" alt="" width="34" height="34"></span>Stony Maint</div>
+        <h1>Vos machines, vos bons de travail et vos pièces au même endroit</h1>
+        <p class="lead">Un logiciel de maintenance (GMAO) en français, pour les équipes qui travaillent encore avec Excel, du papier et la mémoire d’un technicien.</p>
+        <div class="ctas"><a class="btn primary" href="/?demo=stony-maint#diagnostic">Demander une démo</a><a class="btn glass" href="#fonctions">Voir les fonctions</a></div>
+      </div>
+      <div class="ecran"><img src="/images/stony-maint/accueil.webp" width="1600" height="900" alt="Écran d’accueil de Stony Maint : modules, bons en retard, demandes à traiter et pièces à commander"></div>
+    </div>
+  </section>
+
+  <section id="fonctions">
+    <div class="wrap">
+      <div class="rang">
+        <div class="vis"><img src="/images/stony-maint/bons.webp" loading="lazy" width="1400" height="788" alt="Liste des bons de travail avec l’état, la priorité, le technicien et l’échéance"></div>
+        <div>
+          <h2>Sachez ce qui est à faire, et par qui</h2>
+          <p>Chaque bon de travail a une machine, une priorité, un responsable et une échéance. Les retards ressortent en rouge.</p>
+          <ul class="checks"><li>Vue en liste ou en tableau</li><li>Filtres par technicien, machine ou échéance</li><li>Importation de vos bons depuis un fichier CSV</li></ul>
+        </div>
+      </div>
+      <div class="rang inv">
+        <div class="vis tel"><img src="/images/stony-maint/telephone.webp" loading="lazy" width="585" height="1170" alt="Bon de travail ouvert sur un téléphone, avec les étapes à cocher"></div>
+        <div>
+          <h2>Le technicien suit les étapes sur son téléphone</h2>
+          <p>Il ouvre le bon dans son navigateur, coche les étapes de la procédure et note son temps. Rien à installer.</p>
+          <ul class="checks"><li>Procédures réutilisables, étape par étape</li><li>Photos et fichiers joints au bon</li><li>Entretien préventif par fréquence ou par compteur</li></ul>
+        </div>
+      </div>
+      <div class="rang">
+        <div class="vis"><img src="/images/stony-maint/pieces.webp" loading="lazy" width="1400" height="677" alt="Inventaire des pièces avec le stock, le seuil minimum et la machine associée"></div>
+        <div>
+          <h2>Commandez la pièce avant d’en manquer</h2>
+          <p>Vous fixez un seuil par pièce. Quand le stock l’atteint, elle passe dans la liste à commander.</p>
+          <ul class="checks"><li>Machines où chaque pièce est montée</li><li>Pièces utilisées notées sur le bon de travail</li><li>Réceptions ajoutées au stock</li></ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:48px">Captures de l’application avec des données fictives.</p>
+    </div>
+  </section>
+
+  <section class="ia" id="ia">
+    <div class="wrap">
+      <h2>Stony, l’assistant qui lit vos manuels</h2>
+      <p class="lead">Le technicien pose sa question devant la machine. Stony cherche dans les documents et l’historique, puis répond en indiquant ses sources.</p>
+      <div class="trio">
+        <div><h3>Répondre à une panne</h3><p>À partir des documents techniques et des bons de travail de la machine concernée.</p></div>
+        <div><h3>Préparer un bon de travail</h3><p>Stony remplit le brouillon. Le technicien le vérifie, puis le valide.</p></div>
+        <div><h3>Proposer un plan préventif</h3><p>L’IA lit les fiches techniques et suggère les procédures, les compteurs et les fréquences.</p></div>
+      </div>
+      <p class="garde">L’IA peut se tromper. Elle propose, votre équipe décide.</p>
+    </div>
+  </section>
+
+  <section class="aussi">
+    <div class="wrap">
+      <h2>Aussi dans Stony Maint</h2>
+      <div class="liste">
+        <div><h3>Fiches d’équipement</h3><p>Photos, documents, pièces et historique de chaque machine.</p></div>
+        <div><h3>Demandes de la production</h3><p>Un employé signale un problème, la maintenance l’accepte ou le refuse.</p></div>
+        <div><h3>Compteurs</h3><p>Heures de marche ou cycles, pour déclencher l’entretien au bon moment.</p></div>
+        <div><h3>Rapports et indicateurs</h3><p>Arrêts, réparations et part du préventif, avec exportation des bons en CSV.</p></div>
+        <div><h3>Rôles</h3><p>Administrateur, technicien ou demandeur : chacun voit ce qui le concerne.</p></div>
+        <div><h3>Messages</h3><p>Les échanges de l’équipe restent avec le travail à faire.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Commencez avec dix machines</h2>
+      <p class="lead">Pas besoin de tout entrer d’un coup. On part de vos équipements les plus critiques.</p>
+      <ol class="etapes">
+        <li><h3>Une démo avec votre machine</h3><p>Apportez un cas réel. On le fait ensemble dans l’application.</p></li>
+        <li><h3>Vos dix premières fiches</h3><p>On entre les machines, les tâches d’entretien et les pièces importantes.</p></li>
+        <li><h3>Un essai sur le plancher</h3><p>Un ou deux techniciens l’utilisent, on corrige ce qui accroche, puis on élargit.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq wrap" id="faq">
+    <h2>Questions fréquentes</h2>
+    <details><summary>Faut-il installer quelque chose?</summary><p>Non. Stony Maint s’ouvre dans un navigateur, sur ordinateur, tablette ou téléphone.</p></details>
+    <details><summary>Est-ce que ça fonctionne sans Internet?</summary><p>Non, une connexion est nécessaire. Si une partie de votre usine n’a pas de réseau, parlez-nous-en pendant la démo.</p></details>
+    <details><summary>Où sont mes données?</summary><p>La base de données est hébergée au Canada. Si vous utilisez l’assistant IA, le contenu utile à votre question est envoyé à un fournisseur d’IA pour préparer la réponse.</p></details>
+    <details><summary>Puis-je récupérer mes données?</summary><p>Oui. Les bons de travail et les pièces s’exportent en CSV, un format lisible dans Excel.</p></details>
+    <details><summary>Combien ça coûte?</summary><p>L’abonnement est mensuel et dépend du nombre d’utilisateurs. Vous recevez un prix clair après la démo, selon votre équipe.</p></details>
+    <details><summary>Et si mes besoins sont particuliers?</summary><p>Stony Automation développe l’application. Un formulaire, un rapport ou un lien avec un autre logiciel peut être étudié avec vous.</p></details>
+    <p style="margin-top:28px">Vous comparez plusieurs logiciels? Lisez <a href="/blog/logiciel-gmao-quebec">notre guide pour choisir une GMAO</a>.</p>
+  </section>
+
+  <section class="fin">
+    <div class="wrap">
+      <h2>Voyez Stony Maint avec une de vos machines</h2>
+      <p>Trente minutes, sans engagement, en personne en Mauricie ou en visio.</p>
+      <a class="btn light" href="/?demo=stony-maint#diagnostic">Demander une démo</a>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr">2026</span> Stony Automation · Trois-Rivières (Québec)</span><span><a href="/site/">Accueil</a><a href="/blog">Blog</a><a href="/site/confidentialite.html">Confidentialité</a></span></div></footer>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  // Hors de stonyautomation.ca (aperçus Vercel), l'accueil du site est sous /site/
+  if (location.hostname !== 'stonyautomation.ca') document.querySelectorAll('a[href^="/?demo="]').forEach(a => a.setAttribute('href', '/site/' + a.getAttribute('href').slice(1)));
+</script>
+</body>
+</html>
