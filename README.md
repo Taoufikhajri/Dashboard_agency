@@ -277,6 +277,20 @@ Le menu **📥 Boîte de réception** montre les courriels reçus par Resend (ex
 - **Répondre** envoie la réponse par Resend, avec le message d'origine cité et ton pied de page. Elle reste dans le même fil chez le destinataire.
 - La liste se met à jour toutes les 3 minutes. « Lu / non lu » est gardé dans ton navigateur. Les pièces jointes s'ouvrent depuis Resend.
 
+## Chatbot du site
+
+Le chat accueille les visiteurs du site, de la page Stony Maint et du blog. Il présente tes services, pose tes questions et propose un appel gratuit. Tout se règle dans **Croissance → Chatbot du site**.
+
+- **Demandes** : chaque discussion est classée par priorité, besoin, secteur et statut. « Ajouter au pipeline » crée la fiche dans Prospection.
+- **Réglages** : textes, services, questions, consignes, modèle et limites, avec un essai en direct qui ne garde rien.
+- **Interrupteur « En ligne sur le site »** : montre ou cache le chat en moins d'une minute.
+
+**Priorité** (règles fixes, dans `api/chat.js`) : coordonnées laissées 3 points ; échéance « le plus vite possible » 2, « d'ici 3 mois » 1 ; besoin connu 1 ; construction ou usine 1 ; plus de 5 employés 1. Chaud à partir de 6, tiède à partir de 3. Tu peux la changer à la main.
+
+**Si l'IA est en panne, trop lente ou au plafond du jour**, le chat continue avec les questions fixes. Les courriels et téléphones détectés sont masqués avant l'envoi au fournisseur d'IA. Les discussions sans coordonnées sont effacées après 90 jours au plus, au moment où une nouvelle discussion commence.
+
+Fichiers : `site/chat.js` (chat public), `api/chat.js` (serveur), `chatbot.js` (tableau de bord), `chatbot-defauts.js` (textes de départ), `supabase-chatbot.sql` (tables, déjà créées). Aucune nouvelle variable Vercel. Pour ouvrir le chat depuis un bouton du site, ajoute-lui l'attribut `data-ouvrir-chat`.
+
 ## ☀️ Veille du matin
 
 Dans **Agents IA → Veille du matin**, tu lis le rapport quotidien de l'agent de veille marketing (concurrents et idée du jour) et les 60 derniers rapports.

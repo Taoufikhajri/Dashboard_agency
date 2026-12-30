@@ -28,7 +28,7 @@ const svgI = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"
 const WS_GROUPS = [
   { k: 'accueil', nom: 'Accueil', ico: 'home', items: ['dashboard'] },
   { k: 'travail', nom: 'Travail', ico: 'check', items: ['actions', 'projets', 'reunions', 'rapports', 'temps'] },
-  { k: 'croissance', nom: 'Croissance', ico: 'growth', items: ['boite', 'prospection', 'diagnostics', 'tunnels', 'seo'] },
+  { k: 'croissance', nom: 'Croissance', ico: 'growth', items: ['chatbot', 'boite', 'prospection', 'diagnostics', 'tunnels', 'seo'] },
   { k: 'ia', nom: 'Agents IA', ico: 'spark', items: ['agents', 'veille', 'fournisseur'] },
   { k: 'gestion', nom: 'Gestion', ico: 'folder', items: ['finances', 'juridique', 'formations', 'ressources', 'notes', 'idees', 'charte'] }
 ];
@@ -123,7 +123,7 @@ function paintWorkspace() {
 function railBadges() {
   const n = {
     travail: (typeof pendingProposals === 'function' ? pendingProposals().length : 0) + db.actions.filter(a => a.statut === 'À valider').length,
-    croissance: (typeof dueProspects === 'function' ? dueProspects().length : 0) + (typeof LEADS !== 'undefined' ? LEADS.list.length : 0) + (typeof bxUnread === 'function' ? bxUnread() : 0),
+    croissance: (typeof dueProspects === 'function' ? dueProspects().length : 0) + (typeof LEADS !== 'undefined' ? LEADS.list.length : 0) + (typeof bxUnread === 'function' ? bxUnread() : 0) + (typeof cbNouveaux === 'function' ? cbNouveaux() : 0),
     ia: typeof vlUnread === 'function' ? vlUnread() : 0
   };
   $$('.ws-gbtn[data-ws-group]').forEach(b => {

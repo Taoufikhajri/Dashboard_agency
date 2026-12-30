@@ -141,6 +141,7 @@ ${extraHead}
 <nav class="m"><a href="/site/#services">Services</a><a href="/blog">Blog</a><a class="btn" href="/site/#diagnostic">Réserver un appel</a></nav></div></header>
 ${body}
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} Stony Automation · Trois-Rivières (Québec)</span><span><a href="/site/">Accueil</a> · <a href="/blog">Blog</a> · <a href="/blog/feed.xml">RSS</a> · <a href="/site/confidentialite.html">Confidentialité</a></span></div></footer>
+<script src="/site/chat.js" defer></script>
 </body></html>`;
 }
 
