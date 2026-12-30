@@ -20,7 +20,7 @@
     n.append(...enfants.flat().filter(x => x != null)); return n;
   };
   const trait = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', d); s.append(p); return s; };
-  const ICONES = { envoyer: 'M12 19V5M5.5 11.5 12 5l6.5 6.5', fermer: 'M6 6l12 12M18 6 6 18', neuf: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5', bulle: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 9h8M8 12.5h5', tel: 'M5 4h4l1.6 4.2-2.2 1.6a12 12 0 0 0 5.8 5.8l1.6-2.2L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z' };
+  const ICONES = { envoyer: 'M12 19V5M5.5 11.5 12 5l6.5 6.5', fermer: 'M6 6l12 12M18 6 6 18', neuf: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5', tel: 'M5 4h4l1.6 4.2-2.2 1.6a12 12 0 0 0 5.8 5.8l1.6-2.2L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z' };
 
   const CSS = `
   :host { all: initial; --encre:#1F2933; --nuit:#161E26; --ardoise:#52606D; --sable:#F5F3EF; --galet:#E4DED4; --mousse:#2F6F57; --lichen:#7FC4A4; }
@@ -31,16 +31,16 @@
   svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
   [hidden] { display: none !important; }
 
-  .lanceur { position: fixed; right: 24px; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 11px; height: 56px; padding: 0 22px 0 8px; border-radius: 18px; background: var(--nuit); color: #fff; font-weight: 600; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 14px 34px rgba(15,22,28,.34); transition: transform .2s, background .2s, bottom .25s; }
+  .lanceur { position: fixed; right: 24px; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 10px; border-radius: 18px; background: var(--nuit); color: #fff; font-weight: 600; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 14px 34px rgba(15,22,28,.34); transition: transform .2s, background .2s, bottom .25s; }
   .lanceur:hover { transform: translateY(-2px); background: #24303a; }
-  .lanceur svg { width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: var(--mousse); }
-  .invite { position: fixed; right: 24px; bottom: 94px; z-index: 70; width: 290px; display: flex; background: #fff; border: 1px solid var(--galet); border-radius: 16px; box-shadow: 0 16px 40px rgba(15,22,28,.18); animation: monte .35s ease both; }
+  .avatar { flex: none; stroke: none; overflow: visible; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); } .lanceur .avatar { width: 72px; height: 74px; margin-top: -24px; }
+  .invite { position: fixed; right: 24px; bottom: 108px; z-index: 70; width: 290px; display: flex; background: #fff; border: 1px solid var(--galet); border-radius: 16px; box-shadow: 0 16px 40px rgba(15,22,28,.18); animation: monte .35s ease both; }
   .invite .txt { flex: 1; text-align: left; padding: 14px 4px 14px 16px; line-height: 1.45; border-radius: 16px; }
   .invite .x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ardoise); border-radius: 14px; } .invite .x svg { width: 16px; height: 16px; }
 
   .panneau { position: fixed; right: 24px; bottom: 24px; z-index: 80; width: 400px; height: min(660px, calc(100dvh - 48px)); display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 22px; box-shadow: 0 0 0 1px rgba(31,41,51,.08), 0 30px 80px rgba(15,22,28,.36); animation: ouvre .28s cubic-bezier(.2,.8,.2,1) both; transform-origin: 100% 100%; }
   .tete { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 10px 14px 16px; background: radial-gradient(320px 160px at 90% -30%, #2b5a48, transparent 75%), var(--nuit); color: #fff; }
-  .tete img { width: 40px; height: 40px; border-radius: 12px; background: #2b3742; }
+  .tete .moi { width: 64px; height: 66px; margin: -4px 0 -4px -6px; } .tete .moi:hover { background: none; } .tete .moi .avatar { width: 64px; height: 66px; }
   .tete .qui { flex: 1; min-width: 0; } .tete b { display: block; font: 600 17px/1.25 Outfit, Inter, sans-serif; } .tete small { font-size: 13px; color: #B8C4CE; }
   .tete button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: #CBD2D9; } .tete button:hover { background: rgba(255,255,255,.1); color: #fff; }
 
@@ -76,16 +76,116 @@
   @keyframes monte { from { opacity: 0; transform: translateY(8px); } }
   @keyframes ouvre { from { opacity: 0; transform: translateY(14px) scale(.97); } }
   @keyframes pouls { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
-  @media (max-width: 900px) { .lanceur { right: 14px; bottom: 14px; } .invite { right: 14px; bottom: 82px; } .haut .lanceur { bottom: 82px; } .haut .invite { display: none; } }
-  @media (max-width: 520px) { .lanceur { width: 56px; padding: 0 8px; } .lanceur span { display: none; } .panneau { inset: 0; width: 100%; height: 100dvh; border-radius: 0; } .tete { padding-top: max(14px, env(safe-area-inset-top)); } .bas { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
+  @media (max-width: 900px) { .lanceur { right: 14px; bottom: 14px; } .invite { right: 14px; bottom: 98px; } .haut .lanceur { bottom: 82px; } .haut .invite { display: none; } }
+  @media (max-width: 520px) { .lanceur { width: 72px; height: 74px; padding: 0; background: none; box-shadow: none; } .lanceur:hover { background: none; } .lanceur .avatar { margin: 0; } .lanceur span { display: none; } .panneau { inset: 0; width: 100%; height: 100dvh; border-radius: 0; } .tete { padding-top: max(14px, env(safe-area-inset-top)); } .bas { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   @media print { .racine { display: none; } }`;
+
+  /* ---------- Avatar : la pierre du logo, avec un visage ----------
+     Une grimace = quelques nombres ; l'avatar glisse de l'une à l'autre.
+     l = largeur de bouche, c = sourire, o = ouverture, b = bouche de travers, t = langue, j = joues gonflées,
+     pg/pd = paupières (0 ouvertes, 1 fermées), sg/sd = hauteur des sourcils, ig/id = leur inclinaison,
+     y = taille des yeux, p = taille des pupilles, x = strabisme, r = tête penchée, rx/ry = regard imposé. */
+  const REPOS = { l: 7, c: 4, o: 0, b: 0, t: 0, j: 0, pg: 0, pd: 0, sg: 0, sd: 0, ig: 0, id: 0, y: 1, p: 1, x: 0, r: 0, rx: 0, ry: 0, fixe: 0 };
+  const MINES = {
+    content: { l: 9, c: 5, o: 7, sg: -2, sd: -2, pg: .12, pd: .12 },
+    clin: { l: 8, c: 5, b: -2, pd: 1, sg: -3, sd: 1.5, r: 7 },
+    langue: { l: 8, c: 4, o: 5, t: 1, pg: .3, sd: -3, r: -7 },
+    louche: { l: 6, c: -1, o: 3, x: 1, p: .85, sg: -2, sd: -2, y: 1.08, fixe: 1 },
+    surprise: { l: 4, c: -3, o: 11, y: 1.16, p: .7, sg: -3.5, sd: -3.5 },
+    sceptique: { l: 7, c: -1, b: 2.6, pg: .45, sg: 2, sd: -4, ig: 10, id: -8, r: 5 },
+    fache: { l: 7, c: -5, sg: 3, sd: 3, ig: 20, id: -20, pg: .25, pd: .25 },
+    gonfle: { l: 2.6, c: -1, o: 2, j: 1, pg: .3, pd: .3, sg: -2, sd: -2, ig: -16, id: 16 },
+    pense: { l: 4.5, c: 0, b: 1.4, sg: -3, sd: -1, rx: .8, ry: -1, fixe: 1, r: 4 },
+    desole: { l: 6, c: -4, ig: -16, id: 16, sg: -2, sd: -2 }
+  };
+  const GRIMACES = ['langue', 'louche', 'clin', 'surprise', 'gonfle', 'sceptique', 'fache'];
+  const PIERRE = [['30,28 42,34 42,38 27,42', '#8D99A5'], ['18,18 34,8 31,29', '#F5F3EF'], ['34,8 52,16 41,35 31,29', '#E4DED4'], ['52,16 56,38 41,35', '#CBD2D9'], ['56,38 44,56 41,35', '#9AA5B1'], ['44,56 22,58 28,41 41,35', '#8D99A5'], ['22,58 10,40 28,41', '#9AA5B1'], ['10,40 18,18 31,29 28,41', '#CBD2D9'], ['31,30 38,36.5 28.5,39', '#4FA883']];
+  const svg = (tag, attrs, ...enfants) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); n.append(...enfants); return n; };
+  let numero = 0;
+  function creerAvatar() {
+    const n = ++numero, encre = '#1F2933', YEUX = [[23.5, 30], [43, 30.5]];
+    const yeux = YEUX.map(([x, y], i) => {
+      const id = 'oeil' + n + i, blanc = svg('ellipse', { cx: x, cy: y, rx: 7, ry: 7.2 });
+      const pupille = svg('g', {}, svg('circle', { cx: x, cy: y, r: 3.7, fill: encre }), svg('circle', { cx: x + 1.3, cy: y - 1.4, r: 1.15, fill: '#fff' }));
+      const fond = svg('rect', { x: x - 10, y: y - 10, width: 20, height: 20 });
+      const paupiere = svg('path', { d: `M${x - 10} ${y - 30}h20V${y - 10}q-10 3.5 -20 0Z`, fill: '#B9C2CB', stroke: encre, 'stroke-width': 1.7 });
+      const bord = svg('ellipse', { cx: x, cy: y, rx: 7, ry: 7.2, fill: 'none', stroke: encre, 'stroke-width': 1.2 });
+      const oeil = svg('g', {}, svg('clipPath', { id }, blanc), svg('g', { 'clip-path': `url(#${id})` }, fond, pupille, paupiere), bord);
+      const sourcil = svg('path', { d: `M${x - 5} ${y - 10.5}q5 -2.4 10 0`, fill: 'none', stroke: encre, 'stroke-width': 2.3, 'stroke-linecap': 'round' });
+      return { x, y, fond, oeil, pupille, paupiere, sourcil };
+    });
+    const bouche = svg('path', { fill: '#3A2027', stroke: encre, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    const langue = svg('path', { fill: '#E2797B', stroke: encre, 'stroke-width': 1.2, 'stroke-linejoin': 'round' });
+    const joues = [[18.5, 44], [48, 45]].map(([cx, cy]) => svg('circle', { cx, cy, r: 0, fill: '#C3CCD4', stroke: 'rgba(31,41,51,.45)', 'stroke-width': .8 }));
+    const visage = svg('g', {}, ...joues, ...yeux.flatMap(o => [o.oeil, o.sourcil]), bouche, langue);
+    const tete = svg('g', {}, ...PIERRE.map(([points, fill]) => svg('polygon', { points, fill, stroke: 'rgba(31,41,51,.4)', 'stroke-width': .7, 'stroke-linejoin': 'round' })), visage);
+    const dessin = svg('svg', { viewBox: '4 2 58 60', 'aria-hidden': 'true', class: 'avatar' }, tete);
+    const dessiner = (e, rx, ry) => {
+      const f = v => v.toFixed(2);
+      if (e.fixe > .5) { rx = e.rx; ry = e.ry; }
+      yeux.forEach((o, i) => {
+        const dx = (rx * 3.1) * (1 - e.x) + (i ? -3.2 : 3.2) * e.x, dy = ry * 3 * (1 - e.x), ferme = i ? e.pd : e.pg;
+        o.pupille.setAttribute('transform', `translate(${f(o.x + dx)} ${f(o.y + dy)}) scale(${f(e.p)}) translate(${-o.x} ${-o.y})`);
+        o.paupiere.setAttribute('transform', `translate(0 ${f(ferme * 12)})`);
+        o.fond.setAttribute('fill', ferme > .9 ? '#B9C2CB' : '#fff'); o.pupille.setAttribute('opacity', ferme > .9 ? 0 : 1);
+        o.oeil.setAttribute('transform', `translate(${o.x} ${o.y}) scale(${f(e.y)}) translate(${-o.x} ${-o.y})`);
+        o.sourcil.setAttribute('transform', `translate(0 ${f(i ? e.sd : e.sg)}) rotate(${f(i ? e.id : e.ig)} ${o.x} ${o.y - 10.5})`);
+      });
+      joues.forEach(j => { j.setAttribute('r', f(e.j * 7)); j.setAttribute('opacity', e.j < .08 ? 0 : 1); });
+      const x = 34, y = 47 - e.o * .35, g = `${f(x - e.l)} ${f(y + e.b)}`, d = `${f(x + e.l)} ${f(y - e.b)}`;
+      bouche.setAttribute('d', `M${g}Q${x} ${f(y + e.c)} ${d}Q${x} ${f(y + e.c + e.o * 2)} ${g}Z`);
+      const h = e.t * 8, ty = y + e.c * .5 + e.o * .55;
+      langue.setAttribute('d', h < .4 ? '' : `M${x - 3.6} ${f(ty)}v${f(h * .55)}a3.6 ${f(h * .45)} 0 0 0 7.2 0v${f(-h * .55)}Z`);
+      visage.setAttribute('transform', `translate(${f(rx * 1.3)} ${f(ry * 1.1)})`);
+      tete.setAttribute('transform', `rotate(${f(e.r)} 33 34)`);
+    };
+    return { dessin, dessiner };
+  }
+  // Un seul moteur pour tous les avatars ; il s'arrête dès que plus rien ne bouge.
+  function animer(avatars, vivant) {
+    const e = { ...REPOS }; let but = REPOS, souris = null, rx = 0, ry = 0, image = 0, avant = 0, clinT = 0, minuterie = 0, fond = REPOS, derniere = '';
+    const visible = () => avatars.find(a => a.dessin.getClientRects().length);
+    const peindre = t => {
+      image = 0; const a = visible(); if (!a) return;
+      const k = calme ? 1 : 1 - Math.exp(-Math.min(50, t - avant || 16) / 70); avant = t; let bouge = false;
+      let bx = 0, by = 0;
+      if (souris && !calme) { const b = a.dessin.getBoundingClientRect(), dx = souris.x - b.left - b.width / 2, dy = souris.y - b.top - b.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 90); bx = dx / d * m; by = dy / d * m; }
+      const vers = (v, c) => { const n = v + (c - v) * k; if (Math.abs(c - n) < .004) return c; bouge = true; return n; };
+      rx = vers(rx, bx); ry = vers(ry, by);
+      for (const c in REPOS) e[c] = c === 'fixe' ? but.fixe || 0 : vers(e[c], but[c] === undefined ? REPOS[c] : but[c]);
+      // En sortant d'un regard imposé, on repart de là où étaient les yeux.
+      if (e.fixe) { rx = e.rx; ry = e.ry; }
+      let vu = e; if (clinT) { const f = (t - clinT) / 190; if (f >= 1) clinT = 0; else { const p = Math.sin(Math.max(0, f) * Math.PI); vu = { ...e, pg: Math.max(e.pg, p), pd: Math.max(e.pd, p) }; } bouge = true; }
+      a.dessiner(vu, rx, ry);
+      if (bouge) relancer();
+    };
+    const relancer = () => { if (!image) image = requestAnimationFrame(peindre); };
+    // mine('clin', 900) : passagère ; mine('pense') : jusqu'à la suivante ; mine() : repos.
+    const mine = (nom, duree) => {
+      clearTimeout(minuterie); but = MINES[nom] || REPOS; if (!duree) fond = but;
+      else minuterie = setTimeout(() => { but = fond; avant = performance.now(); relancer(); }, duree);
+      avant = performance.now(); relancer();
+    };
+    const grimace = () => { const l = GRIMACES.filter(g => g !== derniere); derniere = l[Math.floor(Math.random() * l.length)]; mine(derniere, 1500); };
+    const regarder = (x, y) => { souris = { x, y }; if (!image) avant = performance.now(); relancer(); };
+    if (!calme) {
+      const suivre = ev => regarder(ev.clientX, ev.clientY);
+      addEventListener('pointermove', suivre, { passive: true }); addEventListener('pointerdown', suivre, { passive: true });
+      const cligner = () => { setTimeout(() => { if (!document.hidden) { clinT = avant = performance.now(); relancer(); } cligner(); }, 2600 + Math.random() * 3200); };
+      const amuser = () => { setTimeout(() => { if (!document.hidden && but === REPOS) grimace(); amuser(); }, 8000 + Math.random() * 6000); };
+      cligner(); if (vivant) amuser();
+    }
+    avatars.forEach(a => a.dessiner(e, 0, 0));
+    return { mine, grimace, regarder, relancer };
+  }
 
   function demarrer(cfg) {
     const neuve = () => ({ id: '', jeton: '', fil: [{ r: 'b', t: cfg.accueil }], choix: cfg.suggestions || [], contact: false, donne: false, fini: false, prerempli: null });
     let S = lire(CLE); if (!S || !Array.isArray(S.fil) || !S.fil.length) S = neuve();
     let ouvert = false, attente = false, generation = 0;
     const sauver = () => garder(CLE, S);
+    const petit = creerAvatar(), grand = creerAvatar(), tete = animer([petit, grand], cfg.grimaces !== false);
 
     const hote = el('div', { id: 'stony-chat' }), ombre = hote.attachShadow({ mode: 'open' });
     const style = document.createElement('style'); style.textContent = CSS;
@@ -95,12 +195,12 @@
     const rappel = el('button.rappel', { type: 'button', onclick: () => { S.contact = true; sauver(); peindre(); } }, trait(ICONES.tel), 'Être rappelé');
     const saisie = el('form.saisie', { onsubmit: e => { e.preventDefault(); envoyer(zone.value); } }, zone, envoi);
     const panneau = el('div.panneau', { role: 'dialog', 'aria-label': 'Discussion avec ' + cfg.nom, hidden: true },
-      el('div.tete', {}, el('img', { src: '/favicon.svg', alt: '' }),
+      el('div.tete', {}, el('button.moi', { type: 'button', 'aria-label': 'Faire une grimace', title: 'Cliquez-moi', onclick: () => tete.grimace() }, grand.dessin),
         el('div.qui', {}, el('b', {}, cfg.nom), el('small', {}, 'Assistant virtuel (IA)')),
-        el('button', { type: 'button', 'aria-label': 'Recommencer la discussion', title: 'Recommencer', onclick: () => { generation++; attente = false; S = neuve(); sauver(); peindre(); viser(); } }, trait(ICONES.neuf)),
+        el('button', { type: 'button', 'aria-label': 'Recommencer la discussion', title: 'Recommencer', onclick: () => { generation++; attente = false; S = neuve(); sauver(); peindre(); viser(); tete.mine(); tete.mine('clin', 1200); } }, trait(ICONES.neuf)),
         el('button', { type: 'button', 'aria-label': 'Fermer le chat', title: 'Fermer', onclick: () => fermer() }, trait(ICONES.fermer))),
       fil, el('div.bas', {}, saisie, el('div.pied', {}, rappel, el('a', { href: '/site/confidentialite.html', target: '_blank', rel: 'noopener' }, 'Confidentialité'))));
-    const lanceur = el('button.lanceur', { type: 'button', 'aria-label': 'Ouvrir le chat', 'aria-expanded': 'false', onclick: () => ouvrir() }, trait(ICONES.bulle), el('span', {}, 'Une question?'));
+    const lanceur = el('button.lanceur', { type: 'button', 'aria-label': 'Ouvrir le chat', 'aria-expanded': 'false', onpointerenter: () => tete.mine('content', 1100), onclick: () => ouvrir() }, petit.dessin, el('span', {}, 'Une question?'));
     const racine = el('div.racine', {}, lanceur, panneau);
     ombre.append(style, racine); document.body.append(hote);
 
@@ -139,18 +239,18 @@
     async function envoyer(texte, reprise) {
       texte = String(texte || '').trim(); if (!texte || attente || S.fini) return;
       if (!reprise) { S.fil.push({ r: 'v', t: texte }); zone.value = ''; ajuster(); }
-      attente = true; S.choix = []; S.contact = false; const g = generation; peindre(!reprise); viser();
+      attente = true; S.choix = []; S.contact = false; const g = generation; peindre(!reprise); viser(); tete.mine('pense');
       try {
         const r = await api('message', { texte });
         if (g !== generation) return;
         attente = false;
         S.fil.push({ r: 'b', t: r.reponse });
         Object.assign(S, { id: r.id, jeton: r.jeton, choix: r.choix || [], contact: !!r.contact, fini: !!r.fini, prerempli: r.prerempli || S.prerempli });
-        sauver(); peindre(true);
+        sauver(); peindre(true); tete.mine(); tete.mine(/copie de moi/i.test(r.reponse) ? 'clin' : 'content', 1600);
       } catch (e) {
         if (g !== generation) return;
         attente = false; if (e.status === 403 || e.status === 410) { S.id = S.jeton = ''; }
-        sauver(); peindre(); souci(e.message, e.reprise ? () => envoyer(texte, true) : null);
+        sauver(); peindre(); tete.mine(); tete.mine('desole', 4000); souci(e.message, e.reprise ? () => envoyer(texte, true) : null);
       }
     }
 
@@ -164,7 +264,7 @@
           const r = await api('contact', { ...S.prerempli, consentement: v.accord.checked });
           if (g !== generation) return;
           S.fil.push({ r: 'b', t: r.reponse }); Object.assign(S, { id: r.id, jeton: r.jeton, donne: true, contact: false, choix: [], prerempli: null });
-          sauver(); peindre(true); if (!S.fini) viser();
+          sauver(); peindre(true); tete.mine('content', 2600); if (!S.fini) viser();
         } catch (x) { if (g !== generation) return; err.textContent = x.message; err.hidden = false; ok.disabled = false; ok.textContent = 'Me faire rappeler'; }
       } },
         el('h3', {}, 'On vous rappelle'), el('p', {}, 'Appel gratuit de 30 minutes, sans engagement.'),
@@ -179,12 +279,14 @@
 
     const ajuster = () => { zone.style.height = '40px'; zone.style.height = Math.min(120, zone.scrollHeight) + 'px'; envoi.disabled = attente || S.fini || !zone.value.trim(); };
     zone.addEventListener('input', ajuster);
+    // Quand le visiteur écrit, les yeux regardent son texte.
+    if (!calme) zone.addEventListener('input', () => { const b = zone.getBoundingClientRect(); tete.regarder(b.left + Math.min(b.width, 20 + zone.value.length * 8), b.top + 20); });
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); envoyer(zone.value); } });
 
     let invite = null;
     const fermerInvite = () => { if (invite) { invite.remove(); invite = null; } garder(CLE + '-invite', 1); };
-    function ouvrir() { if (ouvert) return; ouvert = true; fermerInvite(); panneau.hidden = false; lanceur.hidden = true; peindre(); viser(); }
-    function fermer() { ouvert = false; panneau.hidden = true; lanceur.hidden = false; lanceur.focus({ preventScroll: true }); }
+    function ouvrir() { if (ouvert) return; ouvert = true; fermerInvite(); panneau.hidden = false; lanceur.hidden = true; peindre(); viser(); tete.mine(attente ? 'pense' : ''); if (!attente) tete.mine('content', 1300); }
+    function fermer() { ouvert = false; panneau.hidden = true; lanceur.hidden = false; lanceur.focus({ preventScroll: true }); tete.relancer(); }
     ombre.addEventListener('keydown', e => { if (e.key === 'Escape' && ouvert) { e.stopPropagation(); fermer(); } });
     document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ouvrir-chat]'); if (t) { e.preventDefault(); ouvrir(); } });
     // Le lien vers le formulaire ferme le chat, sinon il le cacherait sur téléphone.
@@ -198,7 +300,7 @@
     if (cfg.invitation && !lire(CLE + '-invite') && S.fil.length < 2) setTimeout(() => {
       if (ouvert || invite || lire(CLE + '-invite')) return;
       invite = el('div.invite', {}, el('button.txt', { type: 'button', onclick: ouvrir }, cfg.invitation), el('button.x', { type: 'button', 'aria-label': 'Masquer l’invitation', onclick: fermerInvite }, trait(ICONES.fermer)));
-      racine.append(invite);
+      racine.append(invite); tete.mine('clin', 1500);
     }, 12000);
   }
 

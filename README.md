@@ -285,7 +285,11 @@ Le chat accueille les visiteurs du site, de la page Stony Maint et du blog. Il p
 - **Réglages** : textes, services, questions, consignes, modèle et limites, avec un essai en direct qui ne garde rien.
 - **Interrupteur « En ligne sur le site »** : montre ou cache le chat en moins d'une minute.
 
-**Priorité** (règles fixes, dans `api/chat.js`) : coordonnées laissées 3 points ; échéance « le plus vite possible » 2, « d'ici 3 mois » 1 ; besoin connu 1 ; construction ou usine 1 ; plus de 5 employés 1. Chaud à partir de 6, tiède à partir de 3. Tu peux la changer à la main.
+**Priorité** (règles fixes, dans `api/chat.js`) : coordonnées laissées 3 points ; échéance « le plus vite possible » 2, « d'ici 3 mois » 1 ; besoin connu 1 ; construction ou usine 1 ; plus de 5 employés 1 ; veut une copie du chatbot sur son site 1. Chaud à partir de 6, tiède à partir de 3. Tu peux la changer à la main.
+
+**L'avatar** est la pierre du logo avec un visage (dessinée dans `site/chat.js`, sans image). Ses yeux suivent la souris ou le doigt, il cligne des yeux, réfléchit pendant l'attente et fait une grimace de temps en temps, ou quand on clique dessus. Les grimaces spontanées se coupent dans Réglages. Il reste immobile si le visiteur a demandé moins d'animations dans son appareil.
+
+**La question « Voulez-vous une copie de moi sur votre site? »** propose ton service « Chatbot pour votre site ». Tu la changes ou la coupes dans Réglages → Questions posées.
 
 **Si l'IA est en panne, trop lente ou au plafond du jour**, le chat continue avec les questions fixes. Les courriels et téléphones détectés sont masqués avant l'envoi au fournisseur d'IA. Les discussions sans coordonnées sont effacées après 90 jours au plus, au moment où une nouvelle discussion commence.
 
