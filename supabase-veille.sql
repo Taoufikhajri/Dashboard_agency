@@ -21,3 +21,22 @@ grant select on public.veille_rapports to authenticated;
 drop policy if exists "lire mes rapports de veille" on public.veille_rapports;
 create policy "lire mes rapports de veille" on public.veille_rapports
   for select to authenticated using ((select auth.uid()) = owner);
+
+-- Thèmes choisis dans le tableau de bord (veille-themes.js), relus par l'agent chaque matin.
+create table if not exists public.veille_reglages (
+  owner uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  themes jsonb not null check (jsonb_typeof(themes) = 'array' and jsonb_array_length(themes) <= 14 and octet_length(themes::text) <= 20000),
+  updated_at timestamptz not null default now()
+);
+alter table public.veille_reglages enable row level security;
+revoke all on public.veille_reglages from anon, authenticated;
+grant select, insert, update on public.veille_reglages to authenticated;
+drop policy if exists "lire mes réglages de veille" on public.veille_reglages;
+create policy "lire mes réglages de veille" on public.veille_reglages
+  for select to authenticated using ((select auth.uid()) = owner);
+drop policy if exists "créer mes réglages de veille" on public.veille_reglages;
+create policy "créer mes réglages de veille" on public.veille_reglages
+  for insert to authenticated with check ((select auth.uid()) = owner);
+drop policy if exists "modifier mes réglages de veille" on public.veille_reglages;
+create policy "modifier mes réglages de veille" on public.veille_reglages
+  for update to authenticated using ((select auth.uid()) = owner) with check ((select auth.uid()) = owner);
