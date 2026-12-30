@@ -87,6 +87,7 @@ const INCONNU = 'Non précisé'; // réponse floue en mode guidé : on ne repose
 const dansListe = (cle, v) => v === INCONNU ? v : LISTES[cle].find(x => simple(x) === simple(v)) || '';
 const MOTS = {
   besoin: [
+    ['Chatbot pour le site', /chatbot|clavardage|copie de (toi|vous)|(comme|pareil a) (toi|vous) sur (mon|notre) site/],
     ['Appels manqués', /appel|telephon|repondeur|rappel/], ['Maintenance', /mainten|entretien|gmao|machine|bons? de travail|stony maint|equipement/],
     ['Soumissions et factures', /soumission|factur|devis|estim/], ['Suivis et relances', /suivi|relanc|rendez/],
     ['Gestion de projets', /projet|chantier|planif|excel/], ['Courriels et administration', /courriel|email|admin|saisie|papier|paperasse|rapport/]
@@ -97,6 +98,8 @@ const MOTS = {
   ]
 };
 const taille = t => { const n = parseInt((String(t).match(/\d+/) || [])[0], 10); return !n ? INCONNU : LISTES.employes[n <= 5 ? 0 : n <= 20 ? 1 : n <= 50 ? 2 : 3]; };
+// « Voulez-vous une copie de moi sur votre site? » : la réponse est souvent écrite, pas cliquée.
+const ouiNon = t => { const s = simple(t); return LISTES.copie[/^(oui|ouais|ok)\b|pourquoi pas/.test(s) ? 0 : /peut.?etre|plus tard|pas sur|on verra|depend/.test(s) ? 1 : /\b(non|no|pas)\b/.test(s) ? 2 : /\b(oui|ouais|ok|yes|certain|certainement|volontiers|accord|absolument|interesse)\b/.test(s) ? 0 : -1] || INCONNU; };
 const devine = (cle, t) => (MOTS[cle].find(([, re]) => re.test(simple(t))) || [''])[0];
 
 function fusionFiche(avant, neuf) {
@@ -115,6 +118,7 @@ function priorite(f, contact) {
   if (f.urgence === LISTES.urgence[0]) n += 2; else if (f.urgence === LISTES.urgence[1]) n += 1;
   if (['Construction / services', 'Usine / maintenance'].includes(f.secteur)) n += 1;
   if (LISTES.employes.indexOf(f.employes) > 0) n += 1;
+  if (f.copie === LISTES.copie[0]) n += 1;
   return n >= 6 ? 'chaud' : n >= 3 ? 'tiede' : 'froid';
 }
 
@@ -136,7 +140,8 @@ ${services || '- Appel gratuit de 30 minutes'}
 
 INFORMATIONS À OBTENIR, une seule question à la fois, dans l'ordre qui semble naturel
 ${questions || '- besoin'}
-
+${cfg.questions.some(x => x.cle === 'copie' && x.actif) && !etat.fiche.copie ? `« copie » est ton offre à toi : un chatbot comme toi sur le site du visiteur. Pose cette question presque mot pour mot, une seule fois dans la discussion, dès que le besoin principal est clair et avant d'afficher le formulaire. Garde le ton léger et n'insiste pas après un non.
+` : ''}
 STYLE
 - Français du Québec, vouvoiement, chaleureux et direct. Réponds dans la langue du visiteur s'il écrit dans une autre langue.
 - 2 à 3 phrases courtes, 60 mots maximum. Texte simple : pas de listes, de Markdown, d'emojis ni de liens.
@@ -156,12 +161,13 @@ ${cfg.consignes.trim() ? `\nCONSIGNES DE TAOUFIK\n${cfg.consignes.trim()}\n` : '
 - Coordonnées : ${etat.contact ? 'déjà laissées, ne les redemande pas ; réponds aux questions et rappelle que Taoufik va le contacter' : 'pas encore laissées'}
 
 FORMAT : réponds UNIQUEMENT avec cet objet JSON, sans texte autour.
-{"reponse":"ta réponse","choix":["2 à 4 réponses courtes possibles à ta question, ou liste vide"],"coordonnees":false,"fiche":{"besoin":"","secteur":"","employes":"","urgence":"","heures":"","outils":"","intention":"","resume":""}}
+{"reponse":"ta réponse","choix":["2 à 4 réponses courtes possibles à ta question, ou liste vide"],"coordonnees":false,"fiche":{"besoin":"","secteur":"","employes":"","urgence":"","heures":"","outils":"","copie":"","intention":"","resume":""}}
 Remplis la fiche seulement avec ce que le visiteur a dit, sinon "". Valeurs permises :
 - besoin : ${LISTES.besoin.join(' | ')}
 - secteur : ${LISTES.secteur.join(' | ')}
 - employes : ${LISTES.employes.join(' | ')}
 - urgence : ${LISTES.urgence.join(' | ')}
+- copie (veut un chatbot comme toi sur son site) : ${LISTES.copie.join(' | ')}
 - intention : projet | information | hors_sujet
 - resume : une ou deux phrases pour Taoufik, sans nom, courriel ni téléphone.`;
 }
@@ -210,11 +216,12 @@ function guide(cfg, etat, texte) {
   const prix = /prix|cout|combien ca|tarif/.test(t), offre = /que faites|vous faites|vos services|offrez/.test(t);
   // Une question du visiteur n'est pas une réponse à la nôtre.
   if (posee && !fiche[posee] && !prix && !offre) {
-    if (LISTES[posee]) fiche[posee] = dansListe(posee, texte) || (MOTS[posee] ? devine(posee, texte) || 'Autre' : posee === 'employes' ? taille(texte) : INCONNU);
+    if (LISTES[posee]) fiche[posee] = dansListe(posee, texte) || (MOTS[posee] ? devine(posee, texte) || 'Autre' : posee === 'employes' ? taille(texte) : posee === 'copie' ? ouiNon(texte) : INCONNU);
     else fiche[posee] = clip(texte, 80);
   }
   for (const k of ['besoin', 'secteur']) if (!fiche[k]) { const v = devine(k, texte); if (v) fiche[k] = v; }
   if (!fiche.employes && /(on est|nous sommes) \d+|\d+ (employe|personne|gars|travailleur)/.test(t)) fiche.employes = taille(t.match(/(?:on est|nous sommes) \d+|\d+ (?:employe|personne|gars|travailleur)/)[0]);
+  if (fiche.besoin === 'Chatbot pour le site' && !fiche.copie) fiche.copie = LISTES.copie[0];
   if (!fiche.resume) fiche.resume = clip(masque(texte), 300);
   const reste = cfg.questions.filter(x => x.actif && !fiche[x.cle]);
   if (etat.contact) return { reponse: 'C’est noté. Taoufik aura votre message sous les yeux quand il vous contactera.', choix: [], contact: false, fiche, question: null };
@@ -332,8 +339,8 @@ module.exports = async function handler(req, res) {
     if (action === 'config' && req.method === 'GET') {
       const R = await reglages();
       if (!R || !R.actif) return send(res, 200, { actif: false }, 'public, max-age=0, s-maxage=30');
-      const { nom, accueil, suggestions, invitation, inviter } = R.cfg;
-      return send(res, 200, { actif: true, nom, accueil, suggestions, invitation: inviter ? invitation : '' }, 'public, max-age=0, s-maxage=30');
+      const { nom, accueil, suggestions, invitation, inviter, grimaces } = R.cfg;
+      return send(res, 200, { actif: true, nom, accueil, suggestions, invitation: inviter ? invitation : '', grimaces }, 'public, max-age=0, s-maxage=30');
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Méthode non permise.' });
     const origine = req.headers.origin;

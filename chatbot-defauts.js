@@ -6,18 +6,20 @@
 const CHATBOT = {
   // Réponses possibles : elles servent de boutons ET de classement.
   LISTES: {
-    besoin: ['Appels manqués', 'Soumissions et factures', 'Suivis et relances', 'Maintenance', 'Gestion de projets', 'Courriels et administration', 'Autre'],
+    besoin: ['Appels manqués', 'Soumissions et factures', 'Suivis et relances', 'Maintenance', 'Gestion de projets', 'Courriels et administration', 'Chatbot pour le site', 'Autre'],
     secteur: ['Construction / services', 'Usine / maintenance', 'Transport / logistique', 'Commerce / services professionnels', 'Autre'],
     employes: ['1 à 5', '6 à 20', '21 à 50', '51 et plus'],
-    urgence: ['Le plus vite possible', 'D’ici 3 mois', 'Je m’informe']
+    urgence: ['Le plus vite possible', 'D’ici 3 mois', 'Je m’informe'],
+    copie: ['Oui, ça m’intéresse', 'Peut-être plus tard', 'Non merci']
   },
-  LIBELLES: { besoin: 'Besoin', secteur: 'Secteur', employes: 'Employés', urgence: 'Échéance', heures: 'Heures perdues', outils: 'Outils actuels' },
+  LIBELLES: { besoin: 'Besoin', secteur: 'Secteur', employes: 'Employés', urgence: 'Échéance', heures: 'Heures perdues', outils: 'Outils actuels', copie: 'Copie du chatbot' },
   DEFAUT: {
     nom: 'Assistant Stony',
     accueil: 'Bonjour! Je suis l’assistant virtuel de Stony Automation. Qu’est-ce qui vous fait perdre le plus de temps en ce moment?',
     suggestions: ['On manque des appels', 'Trop de soumissions à la main', 'Suivi de la maintenance', 'Que faites-vous exactement?'],
     invitation: 'Une tâche vous fait perdre du temps? Je peux vous dire si elle s’automatise.',
     inviter: true,
+    grimaces: true,
     fin: 'Merci {prenom}! Taoufik vous rappelle dans un délai de 24 h ouvrables.',
     mode: 'ia',
     modele: 'gpt-6-astra', // réponses courtes en 6 à 8 s chez Yonsepo ; gpt-5.6-sol dépassait 28 s (30 déc. 2026)
@@ -27,7 +29,8 @@ const CHATBOT = {
       { nom: 'Réponse aux appels manqués', texte: 'Chaque appel manqué reçoit une réponse en quelques secondes : besoin noté, rendez-vous proposé.', actif: true },
       { nom: 'Automatisation des tâches', texte: 'Soumissions, factures, relances et rappels faits automatiquement, branchés sur vos outils actuels.', actif: true },
       { nom: 'Outils sur mesure', texte: 'Gestion de projets et de chantiers, tableaux de bord : un outil simple quand Excel ne suffit plus.', actif: true },
-      { nom: 'Stony Maint', texte: 'Logiciel de maintenance en français : bons de travail, entretien préventif, pièces, assistant qui répond à partir de vos manuels.', actif: true }
+      { nom: 'Stony Maint', texte: 'Logiciel de maintenance en français : bons de travail, entretien préventif, pièces, assistant qui répond à partir de vos manuels.', actif: true },
+      { nom: 'Chatbot pour votre site', texte: 'Un assistant animé comme celui-ci sur le site du client : il répond aux visiteurs, pose les bonnes questions et classe les demandes reçues.', actif: true }
     ],
     questions: [
       { cle: 'besoin', texte: 'Qu’est-ce que vous aimeriez régler en premier?', actif: true },
@@ -35,7 +38,8 @@ const CHATBOT = {
       { cle: 'employes', texte: 'Combien de personnes travaillent dans l’entreprise?', actif: true },
       { cle: 'heures', texte: 'À peu près combien d’heures par semaine cette tâche vous prend-elle?', actif: true },
       { cle: 'outils', texte: 'Quels outils utilisez-vous aujourd’hui (Excel, papier, logiciel)?', actif: false },
-      { cle: 'urgence', texte: 'Vous aimeriez que ce soit réglé quand?', actif: true }
+      { cle: 'urgence', texte: 'Vous aimeriez que ce soit réglé quand?', actif: true },
+      { cle: 'copie', texte: 'Et moi, vous m’aimez bien? Voulez-vous une copie de moi sur votre site?', actif: true }
     ],
     limites: { parJour: 200, parConversation: 25, conservation: 90 }
   },
@@ -51,6 +55,7 @@ const CHATBOT = {
       suggestions: (Array.isArray(x.suggestions) ? x.suggestions : D.suggestions).map(s => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 4),
       invitation: txt(x.invitation, D.invitation, 160).trim(),
       inviter: typeof x.inviter === 'boolean' ? x.inviter : D.inviter,
+      grimaces: typeof x.grimaces === 'boolean' ? x.grimaces : D.grimaces,
       fin: txt(x.fin, D.fin, 300).trim() || D.fin,
       mode: x.mode === 'guide' ? 'guide' : 'ia',
       modele: txt(x.modele, D.modele, 100).trim(),
