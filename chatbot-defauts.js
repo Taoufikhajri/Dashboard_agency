@@ -20,7 +20,7 @@ const CHATBOT = {
     inviter: true,
     fin: 'Merci {prenom}! Taoufik vous rappelle dans un délai de 24 h ouvrables.',
     mode: 'ia',
-    modele: '',
+    modele: 'gpt-6-astra', // réponses courtes en 6 à 8 s chez Yonsepo ; gpt-5.6-sol dépassait 28 s (30 déc. 2026)
     consignes: '',
     services: [
       { nom: 'Diagnostic d’automatisation', texte: 'On repère vos tâches répétitives, on chiffre les heures perdues et vous recevez un rapport écrit. Le premier appel de 30 minutes est gratuit et sans engagement.', actif: true },
@@ -53,7 +53,7 @@ const CHATBOT = {
       inviter: typeof x.inviter === 'boolean' ? x.inviter : D.inviter,
       fin: txt(x.fin, D.fin, 300).trim() || D.fin,
       mode: x.mode === 'guide' ? 'guide' : 'ia',
-      modele: txt(x.modele, '', 100).trim(),
+      modele: txt(x.modele, D.modele, 100).trim(),
       consignes: txt(x.consignes, '', 4000),
       services: (Array.isArray(x.services) ? x.services : D.services).slice(0, 12).map(s => ({ nom: txt(s && s.nom, '', 80), texte: txt(s && s.texte, '', 500), actif: !s || s.actif !== false })),
       questions: D.questions.map(q => { const p = Q.find(y => y && y.cle === q.cle) || q; return { cle: q.cle, texte: txt(p.texte, q.texte, 200).trim() || q.texte, actif: p.actif !== false }; }),

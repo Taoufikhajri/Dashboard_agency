@@ -23,7 +23,7 @@ const { LISTES, fusionner } = require('../chatbot-defauts.js');
 const SUPA_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const ANON = process.env.SUPABASE_ANON_KEY || '';
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const MAX_TEXTE = 1000, MAX_CONV_IP = 20, DELAI_IA = 28000, JOUR = 86400000;
+const MAX_TEXTE = 1000, MAX_CONV_IP = 20, DELAI_IA = 15000, JOUR = 86400000;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 const EMAIL_G = /[^\s@<>,;:()]+@[^\s@<>,;:()]+\.[a-z]{2,}/gi;
@@ -178,11 +178,15 @@ async function appelerIA(f, cfg, etat) {
     // L'historique garde le format JSON : le modèle ne « dérive » pas vers du texte libre.
     else if (m.r === 'b') messages.push({ role: 'assistant', content: JSON.stringify({ reponse: m.t }) });
   }
-  const r = await fetch(f.base + '/chat/completions', {
-    method: 'POST', signal: AbortSignal.timeout(DELAI_IA),
+  const signal = AbortSignal.timeout(DELAI_IA); // délai total, nouvel essai compris
+  const appel = plus => fetch(f.base + '/chat/completions', {
+    method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + f.cle },
-    body: JSON.stringify({ model: f.modele, messages, temperature: 0.4, max_tokens: 2000, stream: false })
+    body: JSON.stringify({ model: f.modele, messages, temperature: 0.4, max_tokens: 2000, stream: false, ...plus })
   });
+  // Un chat a besoin de réponses rapides. Si le modèle refuse ce réglage, on s'en passe.
+  let r = await appel({ reasoning_effort: 'low' });
+  if (r.status === 400 || r.status === 422) r = await appel({});
   const texte = await r.text();
   if (!r.ok) throw new Error('fournisseur ' + r.status);
   let data; try { data = JSON.parse(texte); } catch (e) { throw new Error('réponse illisible'); }
@@ -202,34 +206,39 @@ async function appelerIA(f, cfg, etat) {
 
 // Questions fixes, sans IA. « question » = la dernière question posée.
 function guide(cfg, etat, texte) {
-  const fiche = { ...etat.fiche }, posee = etat.question;
-  if (posee && !fiche[posee]) {
+  const fiche = { ...etat.fiche }, posee = etat.question, t = simple(texte);
+  const prix = /prix|cout|combien ca|tarif/.test(t), offre = /que faites|vous faites|vos services|offrez/.test(t);
+  // Une question du visiteur n'est pas une réponse à la nôtre.
+  if (posee && !fiche[posee] && !prix && !offre) {
     if (LISTES[posee]) fiche[posee] = dansListe(posee, texte) || (MOTS[posee] ? devine(posee, texte) || 'Autre' : posee === 'employes' ? taille(texte) : INCONNU);
     else fiche[posee] = clip(texte, 80);
   }
   for (const k of ['besoin', 'secteur']) if (!fiche[k]) { const v = devine(k, texte); if (v) fiche[k] = v; }
+  if (!fiche.employes && /(on est|nous sommes) \d+|\d+ (employe|personne|gars|travailleur)/.test(t)) fiche.employes = taille(t.match(/(?:on est|nous sommes) \d+|\d+ (?:employe|personne|gars|travailleur)/)[0]);
   if (!fiche.resume) fiche.resume = clip(masque(texte), 300);
   const reste = cfg.questions.filter(x => x.actif && !fiche[x.cle]);
   if (etat.contact) return { reponse: 'C’est noté. Taoufik aura votre message sous les yeux quand il vous contactera.', choix: [], contact: false, fiche, question: null };
   if (!reste.length) return { reponse: 'Merci, j’ai ce qu’il faut. Laissez vos coordonnées et Taoufik vous rappelle pour en parler. L’appel est gratuit et sans engagement.', choix: [], contact: true, fiche, question: null };
-  const suite = reste[0], t = simple(texte);
+  const suite = reste[0];
   // Deux questions fréquentes ont une vraie réponse, même sans IA.
   const services = cfg.services.filter(s => s.actif && s.nom.trim()).slice(0, 4).map(s => s.nom);
-  const debut = /prix|cout|combien ca|tarif/.test(t) ? 'Le prix dépend de ce qu’on automatise. Vous le connaissez après un premier appel gratuit, avant de décider. '
-    : /que faites|vous faites|vos services|offrez/.test(t) && services.length ? `On aide les PME à se libérer de la paperasse. Nos services : ${services.join(', ')}. ` : 'Merci. ';
+  const debut = prix ? 'Le prix dépend de ce qu’on automatise. Vous le connaissez après un premier appel gratuit, avant de décider. '
+    : offre && services.length ? `On aide les PME à se libérer de la paperasse. Nos services : ${services.join(', ')}. ` : 'Merci. ';
   return { reponse: debut + suite.texte, choix: (LISTES[suite.cle] || []).slice(0, 7), contact: false, fiche, question: suite.cle };
 }
 
 // reserver() : compte l'appel IA et dit si le plafond du jour le permet.
 async function tour(owner, cfg, etat, texte, reserver) {
   let source = 'guide', erreur = '', r = null;
-  if (cfg.mode === 'ia') {
+  // Un visiteur n'attend qu'une fois : après un délai dépassé, sa discussion reste en questions fixes.
+  if (cfg.mode === 'ia' && !etat.messages.some(m => m.s === 'lent')) {
     try {
       const f = await fournisseur(owner, cfg);
       if (!f.cle || !f.modele) erreur = 'Aucune clé ou aucun modèle dans « Fournisseur de tokens ».';
       else if (!(await reserver())) erreur = 'Plafond IA du jour atteint.';
       else { r = await appelerIA(f, cfg, etat); r.fiche = fusionFiche(etat.fiche, r.fiche); r.question = null; source = 'ia'; }
-    } catch (e) { erreur = e.name === 'TimeoutError' ? 'Le modèle est trop lent (plus de 28 s).' : 'IA indisponible : ' + e.message; r = null; }
+    } catch (e) { erreur = e.name === 'TimeoutError' ? 'Le modèle est trop lent (plus de 15 s).' : 'IA indisponible : ' + e.message; r = null; }
+    if (/trop lent/.test(erreur)) source = 'lent';
     if (erreur) console.log('[chat] mode guidé :', erreur);
   }
   r = r || guide(cfg, etat, texte);
