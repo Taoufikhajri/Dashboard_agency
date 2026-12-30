@@ -99,7 +99,6 @@ const FUNNEL_TEMPLATES = {
     config: {
       theme: 'mousse', etiquettes: ['guide-7-taches'],
       capture: {
-        surtitre: 'Guide gratuit · PME du Québec',
         titre: '7 tâches que votre PME peut **automatiser cette semaine**',
         sous_titre: 'Un guide simple, sans jargon, pour récupérer des heures chaque semaine, même sans aucune connaissance technique.',
         puces: ['Les 7 tâches qui font perdre le plus de temps aux PME', 'Les outils simples (souvent gratuits) pour les automatiser', 'Un exemple chiffré pour une entreprise de construction', 'Une liste à cocher pour commencer dès lundi'],
@@ -127,7 +126,6 @@ const FUNNEL_TEMPLATES = {
     config: {
       theme: 'mousse', etiquettes: ['demande-diagnostic'],
       capture: {
-        surtitre: 'Diagnostic gratuit · 30 minutes',
         titre: 'Découvrez combien d’heures votre entreprise **perd chaque semaine**',
         sous_titre: 'En 30 minutes, on repère les tâches qui vous coûtent le plus cher et ce qu’on peut automatiser. Gratuit, sans engagement.',
         puces: ['Vos 3 tâches les plus coûteuses, chiffrées', 'Des pistes concrètes dès le premier appel', 'En personne en Mauricie, ou en visio partout au Québec'],
@@ -269,7 +267,6 @@ function funnelEditor(f) {
       <label class="inline"><input type="checkbox" data-tnf="vers_prospection" ${f.vers_prospection ? 'checked' : ''} style="width:auto"> Copier chaque inscrit dans 🎯 Prospection</label>
 
       <h3>1️⃣ Page de capture</h3>
-      ${tnIn('capture.surtitre', 'Petit texte au-dessus du titre', f)}
       ${tnIn('capture.titre', 'Titre principal', f, { area: true, rows: 2, help: 'Mets un mot **entre doubles étoiles** pour le mettre en gras.' })}
       ${tnIn('capture.sous_titre', 'Sous-titre', f, { area: true, rows: 2 })}
       ${tnIn('capture.puces', 'Avantages (une ligne = une puce ✓)', f, { area: true, rows: 4 })}

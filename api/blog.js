@@ -24,6 +24,7 @@ async function db(path) {
   if (!r.ok) { const e = new Error(t); e.status = r.status; throw e; }
   return t ? JSON.parse(t) : [];
 }
+const titre = t => esc(t).replace(/ ([:?!;])/g, '\u00a0$1'); // pas de « : » seul en début de ligne
 const q = encodeURIComponent;
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -59,62 +60,43 @@ const safeImg = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
 const LOGO = `<svg width="30" height="30" viewBox="4 4 56 58" aria-hidden="true"><polygon points="18,18 34,8 30,28" fill="#F5F3EF"/><polygon points="34,8 52,16 42,36 30,28" fill="#E4DED4"/><polygon points="52,16 56,38 42,36" fill="#CBD2D9"/><polygon points="56,38 44,56 42,36" fill="#9AA5B1"/><polygon points="44,56 22,58 26,44 42,36" fill="#7B8794"/><polygon points="22,58 10,40 26,44" fill="#9AA5B1"/><polygon points="10,40 18,18 30,28 26,44" fill="#CBD2D9"/><polygon points="30,28 42,36 26,44" fill="#4FA883"/></svg>`;
 
 const CSS = `
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1F2933;background:#fff;line-height:1.7;-webkit-font-smoothing:antialiased}
-a{color:#2F6F57}
-h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;line-height:1.2;letter-spacing:-.01em}
-.wrap{width:min(1100px,92vw);margin:0 auto}
-header.top{position:sticky;top:0;z-index:20;background:rgba(22,30,38,.92);backdrop-filter:blur(10px)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Outfit,sans-serif;font-weight:700;font-size:19px}
-.logo span{color:#7FC4A4;font-weight:500}
-nav.m{display:flex;gap:22px;align-items:center}
-nav.m a{color:#CBD2D9;text-decoration:none;font-size:15px;font-weight:500}nav.m a:hover{color:#fff}
-.btn{display:inline-block;background:#2F6F57;color:#fff!important;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;transition:background .15s,transform .15s}
-.btn:hover{background:#275e4a;transform:translateY(-1px)}
-nav.m .btn{padding:9px 16px;font-size:14px}
-.hero{background:radial-gradient(900px 400px at 80% -20%,#23463a,transparent 60%),linear-gradient(180deg,#161E26,#1F2933);color:#F5F3EF;padding:64px 0 56px}
-.hero h1{font-size:clamp(32px,4.6vw,52px);margin:0 0 12px;text-transform:uppercase}
-.hero p{color:#CBD2D9;font-size:18px;max-width:700px;margin:0}
-.crumbs{font-size:13px;color:#9AA5B1;margin-bottom:14px}.crumbs a{color:#9AA5B1;text-decoration:none}.crumbs a:hover{color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;padding:48px 0 70px}
-.pc{display:flex;flex-direction:column;border:1px solid #E4DED4;border-radius:18px;overflow:hidden;background:#fff;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
-.pc:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(31,41,51,.1)}
-.pc .im{aspect-ratio:16/9;background:linear-gradient(135deg,#1F2933,#2F6F57);display:grid;place-items:center;color:#CFE5D9;font-family:Outfit,sans-serif;font-size:42px;overflow:hidden}
+.hero{background:var(--encre);padding:var(--e6) 0}
+.hero h1{max-width:22em;margin-bottom:var(--e2)}
+.hero p{color:var(--clair);font-size:19px;max-width:700px;margin:0}
+.crumbs{font-size:15px;color:var(--clair);margin-bottom:var(--e2)}.crumbs a,.hero p a{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--e3);padding:var(--e6) 0 var(--section)}
+.pc{display:flex;flex-direction:column;border:1px solid var(--ligne);border-radius:var(--rayon);overflow:hidden;text-decoration:none;color:inherit}
+.pc:hover h2{text-decoration:underline}
+.pc .im{aspect-ratio:16/9;background:var(--encre);display:grid;place-items:center;color:var(--clair);font-size:16px;overflow:hidden}
 .pc .im img{width:100%;height:100%;object-fit:cover;display:block}
-.pc .bd{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
-.pc h2{font-size:20px;margin:0;color:#1F2933}.pc p{margin:0;color:#52606D;font-size:15px}
-.meta{font-size:13px;color:#7B8794}.cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2F6F57;background:#E4F0EA;padding:3px 10px;border-radius:999px}
-.empty{padding:60px 0;text-align:center;color:#7B8794}
-.art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;padding:44px 0 70px}
-.art .hero-img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#F5F3EF;border-radius:18px;margin:0 0 28px;display:block}
-.hero h1.post{text-transform:none;font-size:clamp(30px,4.2vw,46px)}
-.content{font-size:18px;color:#323F4B}
-.content h2{font-size:28px;margin:40px 0 12px;color:#1F2933;scroll-margin-top:80px}
-.content h3{font-size:22px;margin:28px 0 8px;color:#1F2933;scroll-margin-top:80px}
-.content h4{font-size:18px;margin:22px 0 6px}
-.content img{max-width:100%;border-radius:14px;display:block;margin:20px 0}
-.content blockquote{margin:24px 0;padding:16px 22px;border-left:4px solid #2F6F57;background:#F5F3EF;border-radius:0 12px 12px 0;font-style:italic}
-.content code{background:#F5F3EF;padding:2px 6px;border-radius:6px;font-size:.9em}
-.content ul,.content ol{padding-left:24px}.content li{margin:6px 0}
-.content hr{border:0;border-top:1px solid #E4DED4;margin:36px 0}
-.tbl{overflow-x:auto;margin:20px 0}.content table{border-collapse:collapse;width:100%;font-size:15px}
-.content th,.content td{border:1px solid #E4DED4;padding:9px 12px;text-align:left}.content th{background:#F5F3EF}
-aside .box{position:sticky;top:86px;border:1px solid #E4DED4;border-radius:16px;padding:20px;background:#F5F3EF}
-aside h4{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:#52606D}
-aside ol{list-style:none;padding:0;margin:0}aside li{margin:6px 0;font-size:14px;line-height:1.4}aside li.l3{padding-left:12px}
-aside a{text-decoration:none;color:#323F4B}aside a:hover{color:#2F6F57}
-.cta{margin:44px 0 0;padding:30px;border-radius:20px;background:linear-gradient(120deg,#2F6F57,#1d4a3a);color:#fff}
-.cta h3{margin:0 0 8px;font-size:24px;color:#fff}.cta p{margin:0 0 18px;color:#E4F0EA}
-.cta .btn{background:#fff;color:#1F2933!important}.cta .btn:hover{background:#E4F0EA}
-.author{display:flex;gap:14px;align-items:center;margin:36px 0 0;padding:18px;border:1px solid #E4DED4;border-radius:16px}
-.author .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#1F2933,#2F6F57);color:#fff;display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:700;font-size:20px;flex:none}
-.author b{display:block}.author span{font-size:14px;color:#52606D}
-.related{border-top:1px solid #E4DED4;padding:40px 0 70px}.related h2{margin:0 0 20px}
-.related .grid{padding:0}
-footer{background:#161E26;color:#9AA5B1;padding:34px 0;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}footer a{color:#CBD2D9;text-decoration:none}
-@media(max-width:900px){.art{grid-template-columns:1fr}aside{display:none}nav.m a:not(.btn){display:none}.content{font-size:17px}}
+.pc .bd{padding:var(--e3);display:flex;flex-direction:column;gap:var(--e1);flex:1}
+.pc h2{font-size:21px;font-weight:600;letter-spacing:0;margin:0}.pc p{margin:0;color:var(--ardoise);font-size:16px}
+.meta{font-size:14px;color:var(--gris)}
+.empty{padding:var(--section) 0;text-align:center;color:var(--ardoise)}
+.art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:var(--e6);padding:var(--e6) 0 var(--section)}
+.art .hero-img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--sable);border-radius:var(--rayon);margin:0 0 var(--e4);display:block}
+.hero h1.post{font-size:clamp(32px,4vw,48px)}
+.content{font-size:18px;line-height:1.7}
+.content h2{font-size:28px;margin:var(--e5) 0 var(--e2);scroll-margin-top:88px}
+.content h3{font-size:22px;margin:var(--e4) 0 var(--e1);scroll-margin-top:88px}
+.content h4{font-size:18px;margin:var(--e3) 0 var(--e1)}
+.content img{max-width:100%;border-radius:var(--rayon);display:block;margin:var(--e3) 0}
+.content blockquote{margin:var(--e3) 0;padding:var(--e2) var(--e3);border-left:4px solid var(--accent);background:var(--sable)}.content blockquote p:last-child{margin:0}
+.content code{background:var(--sable);padding:0 var(--e1);border-radius:4px;font-size:.9em}
+.content ul,.content ol{padding-left:var(--e3)}.content li{margin:var(--e1) 0}
+.content hr{border:0;border-top:1px solid var(--ligne);margin:var(--e5) 0}
+.tbl{overflow-x:auto;margin:var(--e3) 0}.content table{border-collapse:collapse;width:100%;font-size:16px}
+.content th,.content td{border:1px solid var(--ligne);padding:var(--e1) var(--e2);text-align:left}.content th{background:var(--sable)}
+aside .box{position:sticky;top:96px;border-top:2px solid var(--accent);padding-top:var(--e3)}
+aside h4{font-size:17px}aside .btn{margin-top:var(--e2)}
+aside ol{list-style:none;padding:0;margin:0}aside li{margin:var(--e1) 0;font-size:15px;line-height:1.4}aside li.l3{padding-left:var(--e2)}
+aside a:not(.btn){text-decoration:none;color:var(--ardoise)}aside a:not(.btn):hover{color:var(--accent)}
+.cta{margin:var(--e5) 0 0;padding:var(--e4);border-radius:var(--rayon);background:var(--accent)}
+.cta h3{font-size:24px}.cta p{margin-bottom:var(--e3)}
+.author{margin-top:var(--e4);padding-top:var(--e3);border-top:1px solid var(--ligne)}.author b{display:block}.author span{font-size:16px;color:var(--ardoise)}
+.related{border-top:1px solid var(--ligne)}.related .wrap>h2{margin-bottom:var(--e3)}.related .grid{padding:0}
+@media(max-width:900px){.art{grid-template-columns:1fr}aside{display:none}}
+@media(max-width:520px){header .menu a:not(.btn){display:none}.cta{padding:var(--e3)}.cta .btn{width:100%}}
 `;
 
 function page({ title, description, canonical, image, s, body, jsonld, type = 'website', extraHead = '' }) {
@@ -132,30 +114,31 @@ ${s.google_verification ? `<meta name="google-site-verification" content="${esc(
 <link rel="alternate" type="application/rss+xml" title="${esc(s.nom)}" href="/blog/feed.xml">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="theme-color" content="#1F2933">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-commun.css">
 <style>${CSS}</style>
 ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 ${extraHead}
 </head><body>
-<header class="top"><div class="wrap"><a class="logo" href="/site/">${LOGO}<div>Stony <span>Automation</span></div></a>
-<nav class="m"><a href="/site/#services">Services</a><a href="/blog">Blog</a><a class="btn" href="/site/#diagnostic">Réserver un appel</a></nav></div></header>
+<header class="haut sombre"><div class="wrap nav"><a class="logo" href="/site/" aria-label="Stony Automation, accueil">${LOGO}<span><b>Stony</b> Automation</span></a>
+<nav class="menu" aria-label="Navigation principale"><a href="/site/#services">Services</a><a href="/blog">Blog</a><a class="btn primary" href="/site/#diagnostic">Réserver un appel</a></nav></div></header>
 ${body}
-<footer><div class="wrap"><span>© ${new Date().getFullYear()} Stony Automation · Trois-Rivières (Québec)</span><span><a href="/site/">Accueil</a> · <a href="/blog">Blog</a> · <a href="/blog/feed.xml">RSS</a> · <a href="/site/confidentialite.html">Confidentialité</a></span></div></footer>
+<footer class="sombre"><div class="wrap pied"><span>© ${new Date().getFullYear()} Stony Automation · Trois-Rivières (Québec)</span><nav aria-label="Pied de page"><a href="/site/">Accueil</a><a href="/blog">Blog</a><a href="/blog/feed.xml">RSS</a><a href="/site/confidentialite.html">Confidentialité</a></nav></div></footer>
 <script src="/site/chat.js" defer></script>
 </body></html>`;
 }
 
 function card(p) {
   const img = safeImg(p.image_url);
-  return `<a class="pc" href="/blog/${esc(p.slug)}"><div class="im">${img ? `<img src="${esc(img)}" alt="${esc(p.image_alt || p.titre)}" loading="lazy">` : '✦'}</div>
-<div class="bd">${p.categorie ? `<span class="cat">${esc(p.categorie)}</span>` : ''}<h2>${esc(p.titre)}</h2><p>${esc(p.extrait || md.plainText(p.contenu).slice(0, 160) + '…')}</p>
-<span class="meta">${p.publie_le ? fmtDate(p.publie_le) : ''} · ${readMin(p.contenu)} min de lecture</span></div></a>`;
+  return `<a class="pc" href="/blog/${esc(p.slug)}"><div class="im">${img ? `<img src="${esc(img)}" alt="${esc(p.image_alt || p.titre)}" loading="lazy">` : 'Stony Automation'}</div>
+<div class="bd"><h2>${titre(p.titre)}</h2><p>${esc(p.extrait || md.plainText(p.contenu).slice(0, 160) + '…')}</p>
+<span class="meta">${p.categorie ? esc(p.categorie) + ' · ' : ''}${p.publie_le ? fmtDate(p.publie_le) : ''} · ${readMin(p.contenu)}\u00a0min de lecture</span></div></a>`;
 }
 
 async function listPage(req, res) {
   const base = origin(req); const s = await settings();
   const posts = await db(`posts?select=slug,titre,extrait,contenu,image_url,image_alt,categorie,publie_le&${PUB()}&order=publie_le.desc&limit=60`);
-  const body = `<section class="hero"><div class="wrap"><div class="crumbs"><a href="/site/">Accueil</a> › Blog</div><h1>${esc(s.nom)}</h1><p>${esc(s.description)}</p></div></section>
+  const body = `<section class="hero sombre"><div class="wrap"><div class="crumbs"><a href="/site/">Accueil</a> › Blog</div><h1>Conseils d’automatisation pour les PME du Québec</h1><p>${esc(s.description)}</p></div></section>
 <main class="wrap">${posts.length ? `<div class="grid">${posts.map(card).join('')}</div>` : '<div class="empty">Les premiers articles arrivent bientôt.</div>'}</main>`;
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'Blog', name: s.nom, description: s.description, url: base + '/blog',
     publisher: { '@type': 'Organization', name: 'Stony Automation', url: base + home(base), logo: { '@type': 'ImageObject', url: base + '/apple-touch-icon.png' } },
@@ -173,15 +156,15 @@ async function postPage(req, res, slug) {
   const img = safeImg(p.image_url);
   const desc = p.meta_description || p.extrait || md.plainText(p.contenu).slice(0, 155);
   const ctaUrl = /^(https?:\/\/|\/)/.test(s.cta_url || '') ? s.cta_url : '/site/#diagnostic';
-  const body = `<section class="hero"><div class="wrap"><div class="crumbs"><a href="/site/">Accueil</a> › <a href="/blog">Blog</a>${p.categorie ? ' › ' + esc(p.categorie) : ''}</div>
-<h1 class="post">${esc(p.titre)}</h1><p>${p.publie_le ? fmtDate(p.publie_le) + ' · ' : ''}${readMin(p.contenu)} min de lecture · par ${esc(s.auteur)}</p></div></section>
+  const body = `<section class="hero sombre"><div class="wrap"><div class="crumbs"><a href="/site/">Accueil</a> › <a href="/blog">Blog</a>${p.categorie ? ' › ' + esc(p.categorie) : ''}</div>
+<h1 class="post">${titre(p.titre)}</h1><p>${p.publie_le ? fmtDate(p.publie_le) + ' · ' : ''}${readMin(p.contenu)} min de lecture · par ${esc(s.auteur)}</p></div></section>
 <div class="wrap art"><article>
 ${img ? `<img class="hero-img" src="${esc(img)}" alt="${esc(p.image_alt || p.titre)}" width="1200" height="675">` : ''}
 <div class="content">${html}</div>
-<div class="cta"><h3>${esc(s.cta_titre)}</h3><p>${esc(s.cta_texte)}</p><a class="btn" href="${esc(ctaUrl)}">${esc(s.cta_bouton)}</a></div>
-<div class="author"><div class="av">${esc(String(s.auteur || 'T').charAt(0))}</div><div><b>${esc(s.auteur)}</b><span>${esc(s.auteur_bio)}</span></div></div>
+<div class="cta sombre"><h3>${esc(s.cta_titre)}</h3><p>${esc(s.cta_texte)}</p><a class="btn light" href="${esc(ctaUrl)}">${esc(s.cta_bouton)}</a></div>
+<div class="author"><div><b>${esc(s.auteur)}</b><span>${esc(s.auteur_bio)}</span></div></div>
 </article>
-<aside>${toc.length >= 2 ? `<div class="box"><h4>Dans cet article</h4><ol>${toc.map(t => `<li class="l${t.lvl}"><a href="#${t.id}">${esc(t.txt.replace(/\*\*/g, ''))}</a></li>`).join('')}</ol><p style="margin:16px 0 0"><a class="btn" style="font-size:14px;padding:10px 16px" href="${esc(ctaUrl)}">Appel gratuit →</a></p></div>` : ''}</aside></div>
+<aside>${toc.length >= 2 ? `<div class="box"><h4>Dans cet article</h4><ol>${toc.map(t => `<li class="l${t.lvl}"><a href="#${t.id}">${esc(t.txt.replace(/\*\*/g, ''))}</a></li>`).join('')}</ol><a class="btn primary" href="${esc(ctaUrl)}">Appel gratuit →</a></div>` : ''}</aside></div>
 ${related.length ? `<section class="related"><div class="wrap"><h2>À lire aussi</h2><div class="grid">${related.map(card).join('')}</div></div></section>` : ''}`;
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.titre, description: desc, mainEntityOfPage: url, url,
@@ -199,7 +182,7 @@ ${related.length ? `<section class="related"><div class="wrap"><h2>À lire aussi
 }
 
 function notFound(req, res, s) {
-  const body = `<section class="hero"><div class="wrap"><h1>Article introuvable</h1><p>Il a peut-être été déplacé. <a href="/blog" style="color:#7FC4A4">Voir tous les articles</a></p></div></section>`;
+  const body = `<section class="hero sombre"><div class="wrap"><h1>Article introuvable</h1><p>Il a peut-être été déplacé. <a href="/blog">Voir tous les articles</a></p></div></section>`;
   res.setHeader('X-Robots-Tag', 'noindex');
   return out(res, 404, 'text/html; charset=utf-8', page({ title: 'Article introuvable | Stony Automation', description: '', canonical: origin(req) + '/blog', s: s || DEFAULTS, body }), 'public, s-maxage=60');
 }
