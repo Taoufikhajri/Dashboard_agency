@@ -1186,3 +1186,24 @@ html[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
   .vl-body { padding: 16px; }
 }
 .vl-chat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* Thèmes de la veille */
+.vt-shell { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.vt-intro { margin: 0 0 12px; max-width: 640px; }
+.vt-item { margin-bottom: 12px; padding: 16px 18px; }
+.vt-item label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+.vt-item label :is(input, textarea) { width: 100%; margin-top: 4px; font-weight: 400; }
+.vt-item textarea { min-height: 58px; }
+.vt-item.off label, .vt-item.off .vt-jours { opacity: .55; }
+.vt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vt-row .sp { flex: 1; }
+.vt-jours { display: flex; flex-wrap: wrap; gap: 4px; }
+.vt-jours button { border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; padding: 6px 9px; border-radius: 8px; cursor: pointer; }
+.vt-jours button:hover { border-color: var(--accent); }
+.vt-jours button[aria-pressed="true"] { background: #2f6f57; border-color: #2f6f57; color: #fff; font-weight: 600; }
+.vt-semaine { position: sticky; top: 16px; padding: 18px; }
+.vt-semaine h3 { margin: 0 0 8px; font-size: 16px; }
+.vt-semaine ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.vt-semaine li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.vt-semaine li b { display: block; text-transform: capitalize; }
+@media (max-width: 900px) { .vt-shell { grid-template-columns: minmax(0, 1fr); } .vt-semaine { position: static; } }

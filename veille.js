@@ -94,7 +94,7 @@ async function fetchVeille() {
   } catch (e) { VL.error = 'Impossible de lire les rapports : ' + (e.message || e); }
   VL.loading = false; VL.loaded = true;
   decorateNav();
-  if (location.hash === '#veille' && $('#modal-backdrop').classList.contains('hidden')) render();
+  if (location.hash === '#veille' && !VT.open && $('#modal-backdrop').classList.contains('hidden')) render();
 }
 {
   let started = false;
@@ -122,6 +122,7 @@ VIEWS.veille = () => {
   if (!VL.loaded) { fetchVeille(); return '<div class="card empty">⏳ Chargement des rapports…</div>'; }
   const cur = VL.list.find(r => r.id === VL.id) || VL.list[0];
   const bar = `<div class="toolbar"><span class="muted small">Un rapport chaque matin vers 6 h 38 : concurrents et idée du jour.</span><span class="sp"></span>
+    <button class="btn small" data-vt="ouvrir">Choisir les thèmes</button>
     <button class="btn small" data-vl-reload ${VL.loading ? 'disabled' : ''}>${VL.loading ? '⏳' : '↻'} Actualiser</button></div>
     ${VL.error ? `<div class="info err small">${esc(VL.error)}</div>` : ''}`;
   if (!cur) return bar + (VL.error ? '' : '<div class="card empty">Aucun rapport pour l’instant. Le prochain arrive demain matin.</div>');

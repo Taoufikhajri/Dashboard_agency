@@ -283,7 +283,8 @@ Dans **Agents IA → Veille du matin**, tu lis le rapport quotidien de l'agent d
 
 - L'agent tourne dans Claude, comme tâche planifiée du projet. Il dépose un rapport par jour dans la table `veille_rapports` (fichier `supabase-veille.sql`). Il n'utilise pas tes jetons Yonsepo.
 - **Adam**, dans Agents IA, reçoit la veille automatiquement : le dernier rapport complet et un résumé des 6 précédents, dans ses discussions, ses tâches et ses réunions. **💬 Discuter de ce rapport** ouvre une discussion sur un rapport précis. Adam n'a pas accès à Internet. Chaque message utilise tes jetons Yonsepo. Il n'est pas coché par défaut dans les réunions.
-- Pour changer l'heure ou les sujets, demande-le à Claude dans le projet.
+- **Choisir les thèmes** : règle ce que l'agent cherche et quels jours (table `veille_reglages`). Les changements comptent dès la veille suivante. Un jour sans thème donne les nouvelles générales.
+- Pour changer l'heure, demande-le à Claude dans le projet.
 
 ## 🌐 Site web (landing page)
 
