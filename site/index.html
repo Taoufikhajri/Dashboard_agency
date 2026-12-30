@@ -172,7 +172,6 @@
 
     @media (max-width: 900px) {
       section { padding: 70px 0; }
-      .menu a:not(.btn) { display: none; }
       .hero-grid, .svc, .book-grid { grid-template-columns: 1fr; gap: 36px; }
       .svc.rev .svc-visual { order: 0; }
       .cards, .method { grid-template-columns: 1fr; }
@@ -305,6 +304,10 @@
     .track .tool:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); transform: translateY(-2px); }
     .track .tool:hover svg { transform: scale(1.12); opacity: 1; }
 
+    .sm-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; }
+    .sm-img img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(31,41,51,.16); }
+    @media (max-width: 900px) { .sm-grid { grid-template-columns: 1fr; gap: 32px; } }
+
     .bh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
     .bh { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; text-decoration: none; color: inherit; background: #fff; transition: transform .2s, box-shadow .2s; }
     .bh:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
@@ -316,6 +319,33 @@
     .bh small { color: var(--muted); }
     .bh .cat { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--moss); }
     @media (max-width: 900px) { .bh-grid { grid-template-columns: 1fr; } }
+    /* ===== Menu principal (identique sur l'accueil et les pages d'applications) ===== */
+    .liens { display: flex; gap: 26px; align-items: center; }
+    .liens a, .app-btn { white-space: nowrap; }
+    .app { position: relative; }
+    .app-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 8px 0; font: 500 15px/1.6 Inter, system-ui, sans-serif; color: #CBD2D9; cursor: pointer; }
+    .app-btn:hover, .app-btn[aria-expanded="true"], .app-btn.ici { color: #fff; }
+    .app-btn svg { width: 12px; height: 12px; transition: transform .2s; } .app-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .app-liste { position: absolute; top: 100%; left: -18px; width: 290px; padding: 8px; background: #1F2933; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.4); display: none; }
+    .app-btn[aria-expanded="true"] + .app-liste { display: block; }
+    .menu .app-liste > * { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 9px; font-size: 14px; white-space: normal; color: #AEB9C3; text-decoration: none; line-height: 1.35; }
+    .menu .app-liste > a:hover, .menu .app-liste > a[aria-current] { background: rgba(255,255,255,.08); }
+    .app-liste b { display: block; color: #fff; font-family: Outfit, Inter, sans-serif; font-size: 16px; font-weight: 600; }
+    .app-ico { width: 38px; height: 38px; flex: none; border-radius: 9px; background: #fff; display: grid; place-items: center; } .app-ico img { width: 25px; height: 25px; }
+    .app-ico.voix { background: rgba(255,255,255,.1); color: #CBD2D9; } .app-ico.voix svg { width: 21px; height: 21px; }
+    .bientot { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #F2B632; color: #1F2933; font: 600 11.5px/1.6 Inter, sans-serif; vertical-align: 2px; }
+    .burger { display: none; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 11px; background: none; color: #fff; cursor: pointer; place-items: center; } .burger svg { width: 22px; height: 22px; }
+    .menu a:focus-visible, .app-btn:focus-visible, .burger:focus-visible { outline: 3px solid #F2B632; outline-offset: 3px; border-radius: 6px; }
+    @media (max-width: 1140px) and (min-width: 1041px) { .menu, .liens { gap: 17px; } .menu .liens > a, .app-btn { font-size: 14px; } }
+    @media (max-width: 1040px) {
+      .menu { gap: 10px; } .burger { display: grid; }
+      .liens { display: none; position: absolute; left: 0; right: 0; top: 74px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 4vw 22px; background: #161E26; border-top: 1px solid rgba(255,255,255,.1); box-shadow: 0 24px 40px rgba(0,0,0,.35); max-height: calc(100vh - 74px); overflow: auto; }
+      .menu.ouvert .liens { display: flex; }
+      .menu .liens > a, .app-btn { padding: 13px 0; font-size: 17px; width: 100%; } .app-btn { justify-content: space-between; }
+      .app-liste { position: static; width: auto; box-shadow: none; margin-bottom: 8px; }
+    }
+    @media (max-width: 520px) { .nav { gap: 8px; } .logo { gap: 7px; } header .logo, header .logo b, header .logo span { font-size: 15px; } header .logo svg { width: 28px; } .menu { gap: 8px; } .menu > a.btn { font-size: 13px; padding: 9px 10px; white-space: nowrap; } }
+    @media (max-width: 385px) { header .logo > span { display: none; } }
   </style>
 </head>
 <body id="top">
@@ -332,14 +362,25 @@
       </svg>
       <span><b>Stony</b> <span>Automation</span></span>
     </a>
-    <nav class="menu">
-      <a href="#expertise">Expertise</a>
-      <a href="#services">Services</a>
-      <a href="#pourqui">Pour qui</a>
-      <a href="#calcul">Calcul</a>
-      <a href="#faq">FAQ</a>
-      <a href="/blog">Blog</a>
+    <nav class="menu" id="menu" aria-label="Navigation principale">
+      <div class="liens" id="liens">
+        <a href="#expertise">Expertise</a>
+        <a href="#services">Services</a>
+        <div class="app">
+          <button class="app-btn" type="button" aria-expanded="false" aria-controls="app-liste">Nos applications <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+          <div class="app-liste" id="app-liste">
+            <a href="/stony-maint"><span class="app-ico"><img src="/images/stony-maint/logo.svg" alt="" width="25" height="25"></span><span><b>Stony Maint</b>Gestion de la maintenance</span></a>
+            <!-- Calvoi : quand sa page sera prête, remplacer <div> par <a href="/calvoi"> et retirer « Bientôt » -->
+            <div><span class="app-ico voix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span><span><b>Calvoi <span class="bientot">Bientôt</span></b>Agents vocaux IA</span></div>
+          </div>
+        </div>
+        <a href="#pourqui">Pour qui</a>
+        <a href="#calcul">Calcul</a>
+        <a href="#faq">FAQ</a>
+        <a href="/blog">Blog</a>
+      </div>
       <a class="btn primary" href="#diagnostic">Réserver un appel</a>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="liens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </nav>
   </div>
 </header>
@@ -417,7 +458,7 @@
         <span class="ai-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M17.25 14v6.5M14 17.25h6.5"/></svg><i class="spark"></i></span>
         <h3>Outils sur mesure</h3>
         <p>Quand Excel ne suffit plus : un outil simple, <b>fait pour votre façon de travailler</b>.</p>
-        <ul><li>Gestionnaire de projets et de chantiers</li><li>Suivi de maintenance (GMAO légère)</li><li>Tableaux de bord en temps réel</li></ul>
+        <ul><li>Gestionnaire de projets et de chantiers</li><li><a href="/stony-maint">Suivi de maintenance (Stony Maint)</a></li><li>Tableaux de bord en temps réel</li></ul>
       </div>
       <div class="card reveal">
         <span class="ai-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/><path d="M12 9.3l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="currentColor"/></svg><i class="spark"></i></span>
@@ -475,6 +516,23 @@
           </ul>
           <a class="btn primary" href="#diagnostic">Parlons de votre projet →</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm" id="stony-maint">
+    <div class="wrap sm-grid">
+      <a class="sm-img reveal" href="/stony-maint" aria-label="Découvrir Stony Maint"><img src="/images/stony-maint/accueil.webp" width="1600" height="900" loading="lazy" alt="Écran d’accueil de Stony Maint, avec des données fictives"></a>
+      <div class="reveal">
+        <span class="eyebrow">Notre logiciel de maintenance</span>
+        <h2>Stony <em>Maint</em></h2>
+        <p class="lead" style="font-size:17px">Vos machines, vos bons de travail et vos pièces au même endroit, en français. Pour les équipes de maintenance qui veulent sortir d’Excel et du papier.</p>
+        <ul class="checks">
+          <li>Bons de travail et entretien préventif</li>
+          <li>Stock de pièces avec seuil d’alerte</li>
+          <li>Assistant IA qui répond à partir de vos manuels</li>
+        </ul>
+        <a class="btn primary" href="/stony-maint">Découvrir Stony Maint →</a>
       </div>
     </div>
   </section>
@@ -618,7 +676,7 @@
         </a>
         <p style="margin-top:14px;max-width:320px">L’automatisation solide pour les PME du Québec. Trois-Rivières, Mauricie.</p>
       </div>
-      <div><h4>Liens</h4><a href="#expertise">Expertise</a><a href="#services">Services</a><a href="#faq">FAQ</a><a href="/blog">Blog</a><a href="#diagnostic">Diagnostic gratuit</a></div>
+      <div><h4>Liens</h4><a href="#expertise">Expertise</a><a href="#services">Services</a><a href="/stony-maint">Stony Maint</a><a href="#faq">FAQ</a><a href="/blog">Blog</a><a href="#diagnostic">Diagnostic gratuit</a></div>
       <div><h4>Contact</h4><div id="footer-contact"></div><a href="confidentialite.html">Politique de confidentialité</a></div>
     </div>
     <div class="f-bottom"><span>© <span id="yr"></span> Stony Automation. Tous droits réservés.</span><span>Fait avec soin à Trois-Rivières</span></div>
@@ -645,6 +703,23 @@
   if (CONTACT.courriel) lines.push(`<a href="mailto:${esc(CONTACT.courriel)}">${esc(CONTACT.courriel)}</a>`);
   document.getElementById('contact-line').innerHTML = lines.join('');
   document.getElementById('footer-contact').innerHTML = lines.join('') || '<a href="#diagnostic">Formulaire de contact</a>';
+
+  // Menu principal : liste « Nos applications » et menu mobile
+  (() => {
+    const menu = document.getElementById('menu'), app = menu.querySelector('.app'), b = app.querySelector('.app-btn'), burger = menu.querySelector('.burger');
+    const large = matchMedia('(hover: hover) and (min-width: 1041px)');
+    const liste = v => b.setAttribute('aria-expanded', v), mobile = v => { menu.classList.toggle('ouvert', v); burger.setAttribute('aria-expanded', v); };
+    let survol = 0;
+    app.addEventListener('pointerenter', e => { if (large.matches && e.pointerType === 'mouse' && b.getAttribute('aria-expanded') !== 'true') { liste(true); survol = 1; } });
+    app.addEventListener('pointerleave', e => { if (large.matches && e.pointerType === 'mouse') { liste(false); survol = 0; } });
+    b.addEventListener('click', () => { if (survol) { survol = 0; return; } // déjà ouverte par le survol : le premier clic la garde ouverte
+      liste(b.getAttribute('aria-expanded') !== 'true'); });
+    burger.addEventListener('click', () => mobile(!menu.classList.contains('ouvert')));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) { liste(false); mobile(false); } });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) { liste(false); mobile(false); } });
+    app.addEventListener('focusout', e => { if (e.relatedTarget && !app.contains(e.relatedTarget)) liste(false); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (b.getAttribute('aria-expanded') === 'true') { liste(false); b.focus(); } else if (menu.classList.contains('ouvert')) { mobile(false); burger.focus(); } });
+  })();
 
   // En-tête au défilement + apparitions
   const hdr = document.querySelector('header');
@@ -729,6 +804,17 @@
   const client = (window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey)
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
   let sentAt = 0;
+  // Arrivée depuis la page Stony Maint (?demo=stony-maint) : le formulaire devient une demande de démo
+  let BTN = 'Réserver mon diagnostic gratuit →';
+  if (new URLSearchParams(location.search).get('demo') === 'stony-maint') {
+    BTN = 'Demander ma démo →';
+    formSec.querySelector('.eyebrow').textContent = 'Démo gratuite de 30 minutes';
+    formSec.querySelector('h2').textContent = 'Voyez Stony Maint avec une de vos machines';
+    formSec.querySelector('.lead').textContent = 'Parlez-nous de votre équipe et d’une machine qui vous cause des soucis. On vous rappelle dans un délai de 24 h ouvrables.';
+    form.elements.secteur.value = 'Usine / maintenance';
+    form.elements.besoin.value = 'Je veux une démo de Stony Maint. ';
+    form.querySelector('button').textContent = BTN;
+  }
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -749,13 +835,13 @@
     try {
       const r = await fetch('/api/funnel?action=optin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, slug: TUNNEL, origine: 'site', site_web: f.site_web.value }) });
       if (r.ok) { ok = viaTunnel = true; }
-      else if (r.status === 400) { const j = await r.json().catch(() => ({})); btn.disabled = false; btn.textContent = 'Réserver mon diagnostic gratuit →'; return show(esc(j.error || 'Vérifiez les champs du formulaire.')); }
+      else if (r.status === 400) { const j = await r.json().catch(() => ({})); btn.disabled = false; btn.textContent = BTN; return show(esc(j.error || 'Vérifiez les champs du formulaire.')); }
     } catch (err) { console.warn(err); }
     if (!viaTunnel) {
       try { if (client) { const { error } = await client.from('leads').insert(data); ok = !error; if (error) console.warn(error.message); } }
       catch (err) { console.warn(err); }
     }
-    btn.disabled = false; btn.textContent = 'Réserver mon diagnostic gratuit →';
+    btn.disabled = false; btn.textContent = BTN;
     if (ok) {
       sentAt = Date.now(); form.reset();
       show('<b>Merci!</b> Votre demande est bien reçue. Nous vous recontactons dans un délai de 24 h ouvrables.', true);

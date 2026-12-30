@@ -71,6 +71,10 @@
       }
     },
     {
+      "src": "^/stony-maint/?$",
+      "dest": "/site/stony-maint.html"
+    },
+    {
       "handle": "filesystem"
     },
     {
