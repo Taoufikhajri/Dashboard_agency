@@ -172,7 +172,6 @@
 
     @media (max-width: 900px) {
       section { padding: 70px 0; }
-      .menu a:not(.btn) { display: none; }
       .hero-grid, .svc, .book-grid { grid-template-columns: 1fr; gap: 36px; }
       .svc.rev .svc-visual { order: 0; }
       .cards, .method { grid-template-columns: 1fr; }
@@ -308,7 +307,6 @@
     .sm-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; }
     .sm-img img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(31,41,51,.16); }
     @media (max-width: 900px) { .sm-grid { grid-template-columns: 1fr; gap: 32px; } }
-    @media (min-width: 901px) and (max-width: 1120px) { .menu { gap: 18px; } .menu a { font-size: 14px; white-space: nowrap; } }
 
     .bh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
     .bh { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; text-decoration: none; color: inherit; background: #fff; transition: transform .2s, box-shadow .2s; }
@@ -321,6 +319,33 @@
     .bh small { color: var(--muted); }
     .bh .cat { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--moss); }
     @media (max-width: 900px) { .bh-grid { grid-template-columns: 1fr; } }
+    /* ===== Menu principal (identique sur l'accueil et les pages d'applications) ===== */
+    .liens { display: flex; gap: 26px; align-items: center; }
+    .liens a, .app-btn { white-space: nowrap; }
+    .app { position: relative; }
+    .app-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 8px 0; font: 500 15px/1.6 Inter, system-ui, sans-serif; color: #CBD2D9; cursor: pointer; }
+    .app-btn:hover, .app-btn[aria-expanded="true"], .app-btn.ici { color: #fff; }
+    .app-btn svg { width: 12px; height: 12px; transition: transform .2s; } .app-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .app-liste { position: absolute; top: 100%; left: -18px; width: 290px; padding: 8px; background: #1F2933; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.4); display: none; }
+    .app-btn[aria-expanded="true"] + .app-liste { display: block; }
+    .menu .app-liste > * { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 9px; font-size: 14px; white-space: normal; color: #AEB9C3; text-decoration: none; line-height: 1.35; }
+    .menu .app-liste > a:hover, .menu .app-liste > a[aria-current] { background: rgba(255,255,255,.08); }
+    .app-liste b { display: block; color: #fff; font-family: Outfit, Inter, sans-serif; font-size: 16px; font-weight: 600; }
+    .app-ico { width: 38px; height: 38px; flex: none; border-radius: 9px; background: #fff; display: grid; place-items: center; } .app-ico img { width: 25px; height: 25px; }
+    .app-ico.voix { background: rgba(255,255,255,.1); color: #CBD2D9; } .app-ico.voix svg { width: 21px; height: 21px; }
+    .bientot { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #F2B632; color: #1F2933; font: 600 11.5px/1.6 Inter, sans-serif; vertical-align: 2px; }
+    .burger { display: none; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 11px; background: none; color: #fff; cursor: pointer; place-items: center; } .burger svg { width: 22px; height: 22px; }
+    .menu a:focus-visible, .app-btn:focus-visible, .burger:focus-visible { outline: 3px solid #F2B632; outline-offset: 3px; border-radius: 6px; }
+    @media (max-width: 1140px) and (min-width: 1041px) { .menu, .liens { gap: 17px; } .menu .liens > a, .app-btn { font-size: 14px; } }
+    @media (max-width: 1040px) {
+      .menu { gap: 10px; } .burger { display: grid; }
+      .liens { display: none; position: absolute; left: 0; right: 0; top: 74px; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 4vw 22px; background: #161E26; border-top: 1px solid rgba(255,255,255,.1); box-shadow: 0 24px 40px rgba(0,0,0,.35); max-height: calc(100vh - 74px); overflow: auto; }
+      .menu.ouvert .liens { display: flex; }
+      .menu .liens > a, .app-btn { padding: 13px 0; font-size: 17px; width: 100%; } .app-btn { justify-content: space-between; }
+      .app-liste { position: static; width: auto; box-shadow: none; margin-bottom: 8px; }
+    }
+    @media (max-width: 520px) { .nav { gap: 8px; } .logo { gap: 7px; } header .logo, header .logo b, header .logo span { font-size: 15px; } header .logo svg { width: 28px; } .menu { gap: 8px; } .menu > a.btn { font-size: 13px; padding: 9px 10px; white-space: nowrap; } }
+    @media (max-width: 385px) { header .logo > span { display: none; } }
   </style>
 </head>
 <body id="top">
@@ -337,15 +362,25 @@
       </svg>
       <span><b>Stony</b> <span>Automation</span></span>
     </a>
-    <nav class="menu">
-      <a href="#expertise">Expertise</a>
-      <a href="#services">Services</a>
-      <a href="/stony-maint">Stony Maint</a>
-      <a href="#pourqui">Pour qui</a>
-      <a href="#calcul">Calcul</a>
-      <a href="#faq">FAQ</a>
-      <a href="/blog">Blog</a>
+    <nav class="menu" id="menu" aria-label="Navigation principale">
+      <div class="liens" id="liens">
+        <a href="#expertise">Expertise</a>
+        <a href="#services">Services</a>
+        <div class="app">
+          <button class="app-btn" type="button" aria-expanded="false" aria-controls="app-liste">Nos applications <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+          <div class="app-liste" id="app-liste">
+            <a href="/stony-maint"><span class="app-ico"><img src="/images/stony-maint/logo.svg" alt="" width="25" height="25"></span><span><b>Stony Maint</b>Gestion de la maintenance</span></a>
+            <!-- Calvoi : quand sa page sera prête, remplacer <div> par <a href="/calvoi"> et retirer « Bientôt » -->
+            <div><span class="app-ico voix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span><span><b>Calvoi <span class="bientot">Bientôt</span></b>Agents vocaux IA</span></div>
+          </div>
+        </div>
+        <a href="#pourqui">Pour qui</a>
+        <a href="#calcul">Calcul</a>
+        <a href="#faq">FAQ</a>
+        <a href="/blog">Blog</a>
+      </div>
       <a class="btn primary" href="#diagnostic">Réserver un appel</a>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="liens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </nav>
   </div>
 </header>
@@ -668,6 +703,23 @@
   if (CONTACT.courriel) lines.push(`<a href="mailto:${esc(CONTACT.courriel)}">${esc(CONTACT.courriel)}</a>`);
   document.getElementById('contact-line').innerHTML = lines.join('');
   document.getElementById('footer-contact').innerHTML = lines.join('') || '<a href="#diagnostic">Formulaire de contact</a>';
+
+  // Menu principal : liste « Nos applications » et menu mobile
+  (() => {
+    const menu = document.getElementById('menu'), app = menu.querySelector('.app'), b = app.querySelector('.app-btn'), burger = menu.querySelector('.burger');
+    const large = matchMedia('(hover: hover) and (min-width: 1041px)');
+    const liste = v => b.setAttribute('aria-expanded', v), mobile = v => { menu.classList.toggle('ouvert', v); burger.setAttribute('aria-expanded', v); };
+    let survol = 0;
+    app.addEventListener('pointerenter', e => { if (large.matches && e.pointerType === 'mouse' && b.getAttribute('aria-expanded') !== 'true') { liste(true); survol = 1; } });
+    app.addEventListener('pointerleave', e => { if (large.matches && e.pointerType === 'mouse') { liste(false); survol = 0; } });
+    b.addEventListener('click', () => { if (survol) { survol = 0; return; } // déjà ouverte par le survol : le premier clic la garde ouverte
+      liste(b.getAttribute('aria-expanded') !== 'true'); });
+    burger.addEventListener('click', () => mobile(!menu.classList.contains('ouvert')));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) { liste(false); mobile(false); } });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) { liste(false); mobile(false); } });
+    app.addEventListener('focusout', e => { if (e.relatedTarget && !app.contains(e.relatedTarget)) liste(false); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (b.getAttribute('aria-expanded') === 'true') { liste(false); b.focus(); } else if (menu.classList.contains('ouvert')) { mobile(false); burger.focus(); } });
+  })();
 
   // En-tête au défilement + apparitions
   const hdr = document.querySelector('header');
