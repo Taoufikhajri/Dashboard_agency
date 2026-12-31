@@ -74,6 +74,65 @@
       }
     },
     {
+      "src": "^/calvoi/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "calvoi.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/en/calvoi/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "calvoi.com"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/en"
+      }
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "calvoi.com"
+        }
+      ],
+      "dest": "/site/calvoi.html"
+    },
+    {
+      "src": "^/en/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "calvoi.com"
+        }
+      ],
+      "dest": "/site/calvoi-en.html"
+    },
+    {
+      "src": "^/(?!(?:api/|images/|f/|site/calvoi|site/confidentialite\\.html$|config\\.js$|funnel-render\\.js$)).+",
+      "has": [
+        {
+          "type": "host",
+          "value": "calvoi.com"
+        }
+      ],
+      "status": 307,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
       "src": "^/stony-maint/?$",
       "dest": "/site/stony-maint.html"
     },
