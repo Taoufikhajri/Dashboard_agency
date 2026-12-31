@@ -44,8 +44,9 @@ const CHATBOT = {
     limites: { parJour: 200, parConversation: 25, conservation: 90 }
   },
   // Complète des réglages partiels avec les valeurs de départ et borne tout.
-  fusionner(c) {
-    const D = CHATBOT.DEFAUT, x = c && typeof c === 'object' ? c : {};
+  // P : autre chatbot bâti sur le même modèle (voir calvoi-defauts.js).
+  fusionner(c, P = CHATBOT) {
+    const D = P.DEFAUT, x = c && typeof c === 'object' ? c : {};
     const txt = (v, d, n) => (typeof v === 'string' ? v : d).slice(0, n);
     const num = (v, d, min, max) => { const n = Math.round(Number(v)); return v !== '' && v != null && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d; };
     const l = x.limites || {}, Q = Array.isArray(x.questions) ? x.questions : [];

@@ -295,6 +295,21 @@ Le chat accueille les visiteurs du site, de la page Stony Maint et du blog. Il p
 
 Fichiers : `site/chat.js` (chat public), `api/chat.js` (serveur), `chatbot.js` (tableau de bord), `chatbot-defauts.js` (textes de départ), `supabase-chatbot.sql` (tables, déjà créées). Aucune nouvelle variable Vercel. Pour ouvrir le chat depuis un bouton du site, ajoute-lui l'attribut `data-ouvrir-chat`.
 
+## Calvoi
+
+Le site Calvoi est à part, avec son propre menu : `/calvoi` (français) et `/en/calvoi` (anglais). Tout se règle dans **Croissance → Calvoi**.
+
+- **Numéro de la démo vocale** : affiché sur la page et appelé quand le visiteur glisse le bouton. Si tu le vides, le bouton ouvre la demande de démo.
+- **Chatbot** : même moteur que celui de Stony, avec ses propres textes, questions, consignes, modèle et limites, plus les textes de la page anglaise. « Ta question 1 » et « Ta question 2 » sont libres. L'interrupteur cache le chatbot ; la bulle ouvre alors le formulaire.
+- **Avatar** : un combiné de téléphone souriant remplace la bulle (`site/calvoi-avatar.js`). Ses yeux suivent la souris ou le doigt. Les grimaces spontanées se coupent dans les réglages.
+- **Demandes** : seulement celles de Calvoi. Celles de Stony restent dans Chatbot du site.
+- Le compteur de réponses IA par jour est commun aux deux chatbots.
+- **Priorité** : coordonnées 3 points ; échéance 2 ou 1 ; besoin connu 1 ; plus de 20 appels par semaine 1 ; boîte vocale ou personne pour répondre 1.
+
+À faire une fois : exécuter `supabase-calvoi.sql` dans Supabase. Sans cette table, le site marche mais sans numéro ni chatbot, et tout passe par le formulaire. Dans les aperçus Vercel, le chatbot tourne avec les valeurs de départ et n'enregistre rien.
+
+Fichiers : `site/calvoi*.{html,css,js}`, `calvoi-defauts.js` (valeurs de départ), `api/chat.js` (`&site=calvoi`), `chatbot.js` (tableau de bord).
+
 ## ☀️ Veille du matin
 
 Dans **Agents IA → Veille du matin**, tu lis le rapport quotidien de l'agent de veille marketing (concurrents et idée du jour) et les 60 derniers rapports.

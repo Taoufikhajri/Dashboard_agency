@@ -78,6 +78,14 @@
       "dest": "/site/stony-maint.html"
     },
     {
+      "src": "^/calvoi/?$",
+      "dest": "/site/calvoi.html"
+    },
+    {
+      "src": "^/en/calvoi/?$",
+      "dest": "/site/calvoi-en.html"
+    },
+    {
       "handle": "filesystem"
     },
     {
