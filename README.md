@@ -297,7 +297,7 @@ Fichiers : `site/chat.js` (chat public), `api/chat.js` (serveur), `chatbot.js` (
 
 ## Calvoi
 
-Le site Calvoi est à part, avec son propre menu : `/calvoi` (français) et `/en/calvoi` (anglais). Tout se règle dans **Croissance → Calvoi**.
+Le site Calvoi est à part, avec son propre menu : `https://calvoi.com` (français) et `https://calvoi.com/en` (anglais). `stonyautomation.ca/calvoi` y renvoie. Tout se règle dans **Croissance → Calvoi**.
 
 - **Numéro de la démo vocale** : affiché sur la page et appelé quand le visiteur glisse le bouton. Si tu le vides, le bouton ouvre la demande de démo.
 - **Chatbot** : même moteur que celui de Stony, avec ses propres textes, questions, consignes, modèle et limites, plus les textes de la page anglaise. « Ta question 1 » et « Ta question 2 » sont libres. L'interrupteur cache le chatbot ; la bulle ouvre alors le formulaire.

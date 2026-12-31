@@ -138,6 +138,32 @@
     },
     {
       "src": "^/calvoi/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "stonyautomation.ca"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "https://calvoi.com/"
+      }
+    },
+    {
+      "src": "^/en/calvoi/?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "stonyautomation.ca"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "https://calvoi.com/en"
+      }
+    },
+    {
+      "src": "^/calvoi/?$",
       "dest": "/site/calvoi.html"
     },
     {
