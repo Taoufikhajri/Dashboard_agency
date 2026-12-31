@@ -93,4 +93,4 @@ dialog form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-t
 }
 @media (max-width: 520px) { .chiffres li { height: 128px; padding: 0 8px; } .chiffres b { font-size: 38px; } .carte-agent { padding: 20px; } .tarifs > li { padding: 32px 24px; } .pied > div { flex-direction: column; gap: 20px; } .pied { padding-bottom: 104px; } dialog { padding: 24px 20px; } dialog form { grid-template-columns: 1fr; } .bulle { right: 16px; bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-@media (max-width: 360px) { .carte-agent { padding: 16px 12px; } .numero { padding: 12px 4px; } .numero b { font-size: 21px; } .glisse span { font-size: 11px; } h1 { font-size: 44px; } .final h2 { font-size: 31px; } .bascule { gap: 8px; } }
+@media (max-width: 360px) { .carte-agent { padding: 16px 12px; } .numero { padding: 12px 4px; } .numero b { font-size: 21px; } .glisse span { font-size: 11px; } h1 { font-size: 44px; } .final h2 { font-size: 31px; } .bascule { gap: 8px; } .prix:not(:has(sup)) { font-size: 42px; } }
