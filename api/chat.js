@@ -374,7 +374,7 @@ async function ouvrir(req, b, R) {
   await db('DELETE', `chatbot_conversations?owner=eq.${q(R.owner)}&page=${siens}&courriel=is.null&telephone=is.null&updated_at=lt.${q(limite)}`, undefined, 'return=minimal').catch(e => console.log('[chat] ménage', e.message));
   const [c] = await db('POST', 'chatbot_conversations', {
     owner: R.owner, page: R.P === CALVOI ? PAGES_CALVOI[R.en ? 1 : 0] : clip(b.page, 120) || '/', ip_hash,
-    essai: !/^(www\.)?stonyautomation\.ca$/.test(hote(req)),
+    essai: !/^(www\.)?(stonyautomation\.ca|calvoi\.com)$/.test(hote(req)),
     messages: [{ r: 'b', t: R.cfg.accueil, d: new Date().toISOString() }]
   }, 'return=representation');
   return c;

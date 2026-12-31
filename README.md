@@ -306,6 +306,8 @@ Le site Calvoi est à part, avec son propre menu : `/calvoi` (français) et `/en
 - Le compteur de réponses IA par jour est commun aux deux chatbots.
 - **Priorité** : coordonnées 3 points ; échéance 2 ou 1 ; besoin connu 1 ; plus de 20 appels par semaine 1 ; boîte vocale ou personne pour répondre 1.
 
+**Domaine calvoi.com** (règles dans `vercel.json`) : `calvoi.com/` ouvre la page française et `calvoi.com/en` l'anglaise. Les autres adresses de ce domaine reviennent à l'accueil, donc le tableau de bord n'y apparaît pas. Dans Cloudflare : A `@` → `216.198.79.1` et CNAME `www` → `7a8706bc0e21b81f.vercel-dns-017.com`, en « DNS only ». Ne pas toucher aux enregistrements de courriel.
+
 À faire une fois : exécuter `supabase-calvoi.sql` dans Supabase. Sans cette table, le site marche mais sans numéro ni chatbot, et tout passe par le formulaire. Dans les aperçus Vercel, le chatbot tourne avec les valeurs de départ et n'enregistre rien.
 
 Fichiers : `site/calvoi*.{html,css,js}`, `calvoi-defauts.js` (valeurs de départ), `api/chat.js` (`&site=calvoi`), `chatbot.js` (tableau de bord).
