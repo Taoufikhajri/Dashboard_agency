@@ -1,7 +1,8 @@
 /* Site Calvoi : menu, carrousel, tarifs, bouton à glisser et demande de démo. */
 (() => {
-  // Vrai numéro de la démo vocale, ex. '+18195550123'. Vide : glisser ouvre la demande de démo au lieu d'appeler.
-  const TEL = '';
+  // Numéro de la démo vocale : réglé dans le tableau de bord → Croissance → Calvoi.
+  // Vide ou introuvable : glisser ouvre la demande de démo au lieu d'appeler.
+  let TEL = '';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const doux = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
@@ -38,10 +39,22 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('.fermer', dlg).addEventListener('click', () => dlg.close());
 
+  // Réglages du tableau de bord : numéro à appeler et chatbot
+  const en = document.documentElement.lang.startsWith('en'), api = a => `/api/chat?action=${a}&site=calvoi${en ? '&langue=en' : ''}`;
+  const numero = $('.numero'), aide = $('.numero .aide');
+  const affiche = tel => {
+    TEL = tel || ''; numero.hidden = !TEL;
+    $('b', numero).textContent = TEL.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '+1 ($1) $2-$3');
+    if (!TEL) { const s = $('.glisse span'); s.textContent = s.dataset.sans; }
+  };
+  fetch(api('config')).then(r => r.ok ? r.json() : null).then(c => {
+    affiche(c && c.telephone); if (c && c.actif && window.calvoiChat) window.calvoiChat(c, api);
+  }).catch(() => affiche(''));
+
   // Bouton à glisser (ou Entrée au clavier)
   const zone = $('.glisse'), rond = $('button', zone); let x0 = null, dx = 0;
   const max = () => zone.clientWidth - rond.offsetWidth - 6, pose = v => { dx = v; rond.style.transform = v ? `translateX(${v}px)` : ''; };
-  const appelle = () => { if (TEL) location.href = 'tel:' + TEL; else ouvre('démo vocale'); };
+  const appelle = () => { if (!TEL) return ouvre('démo vocale'); location.href = 'tel:' + TEL; aide.hidden = !matchMedia('(pointer: fine)').matches; };
   rond.addEventListener('pointerdown', e => { x0 = e.clientX; rond.setPointerCapture(e.pointerId); });
   rond.addEventListener('pointermove', e => { if (x0 !== null) pose(Math.max(0, Math.min(max(), e.clientX - x0))); });
   rond.addEventListener('pointerup', () => { const ok = dx > max() * .85; x0 = null; pose(0); if (ok) appelle(); });

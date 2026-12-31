@@ -28,7 +28,7 @@ const svgI = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"
 const WS_GROUPS = [
   { k: 'accueil', nom: 'Accueil', ico: 'home', items: ['dashboard'] },
   { k: 'travail', nom: 'Travail', ico: 'check', items: ['actions', 'projets', 'reunions', 'rapports', 'temps'] },
-  { k: 'croissance', nom: 'Croissance', ico: 'growth', items: ['chatbot', 'boite', 'prospection', 'diagnostics', 'tunnels', 'seo'] },
+  { k: 'croissance', nom: 'Croissance', ico: 'growth', items: ['chatbot', 'calvoi', 'boite', 'prospection', 'diagnostics', 'tunnels', 'seo'] },
   { k: 'ia', nom: 'Agents IA', ico: 'spark', items: ['agents', 'veille', 'fournisseur'] },
   { k: 'gestion', nom: 'Gestion', ico: 'folder', items: ['finances', 'juridique', 'formations', 'ressources', 'notes', 'idees', 'charte'] }
 ];
