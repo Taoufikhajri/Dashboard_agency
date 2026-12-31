@@ -301,6 +301,7 @@ Le site Calvoi est à part, avec son propre menu : `/calvoi` (français) et `/en
 
 - **Numéro de la démo vocale** : affiché sur la page et appelé quand le visiteur glisse le bouton. Si tu le vides, le bouton ouvre la demande de démo.
 - **Chatbot** : même moteur que celui de Stony, avec ses propres textes, questions, consignes, modèle et limites, plus les textes de la page anglaise. « Ta question 1 » et « Ta question 2 » sont libres. L'interrupteur cache le chatbot ; la bulle ouvre alors le formulaire.
+- **Avatar** : une petite tête verte avec un casque d'appel remplace la bulle (`site/calvoi-avatar.js`). Ses yeux suivent la souris ou le doigt. Les grimaces spontanées se coupent dans les réglages.
 - **Demandes** : seulement celles de Calvoi. Celles de Stony restent dans Chatbot du site.
 - Le compteur de réponses IA par jour est commun aux deux chatbots.
 - **Priorité** : coordonnées 3 points ; échéance 2 ou 1 ; besoin connu 1 ; plus de 20 appels par semaine 1 ; boîte vocale ou personne pour répondre 1.

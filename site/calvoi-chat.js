@@ -1,14 +1,14 @@
-/* Chatbot de Calvoi : ouvert par la bulle en bas à droite.
+/* Chatbot de Calvoi : ouvert par l'avatar (calvoi-avatar.js) en bas à droite.
    Textes, questions et IA : tableau de bord → Croissance → Calvoi. Serveur : api/chat.js. */
 window.calvoiChat = (cfg, api) => {
   const en = document.documentElement.lang.startsWith('en'), CLE = 'calvoi-chat' + (en ? '-en' : '');
   const T = en ? {
-    ouvrir: 'Open the chat', fermer: 'Close the chat', neuf: 'Start over', sous: 'Virtual assistant (AI)', ecrire: 'Write your message', envoyer: 'Send', attente: 'The assistant is typing',
+    ouvrir: 'Open the chat', fermer: 'Close the chat', grimace: 'Make a face', neuf: 'Start over', sous: 'Virtual assistant (AI)', ecrire: 'Write your message', envoyer: 'Send', attente: 'The assistant is typing',
     rappel: 'Get a demo', conf: 'Privacy', souci: 'The connection was lost.', encore: 'Try again', formulaire: 'use the form', ou: ' or ', masquer: 'Hide the invitation', choix: 'Suggested answers',
     titre: 'Your free demo', texte: 'We’ll get back to you within one business day.', nom: 'Name', entreprise: 'Company', opt: '(optional)', tel: 'Phone', courriel: 'Email', auChoix: '(or phone, your choice)',
     accord: 'I agree that Stony Automation, which offers Calvoi, may use this information and this chat to contact me. ', politique: 'Privacy policy (in French)', ok: 'Request my demo', envoi: 'Sending…', tard: 'Later'
   } : {
-    ouvrir: 'Ouvrir le chat', fermer: 'Fermer le chat', neuf: 'Recommencer', sous: 'Assistant virtuel (IA)', ecrire: 'Écrivez votre message', envoyer: 'Envoyer', attente: 'L’assistant écrit',
+    ouvrir: 'Ouvrir le chat', fermer: 'Fermer le chat', grimace: 'Faire une grimace', neuf: 'Recommencer', sous: 'Assistant virtuel (IA)', ecrire: 'Écrivez votre message', envoyer: 'Envoyer', attente: 'L’assistant écrit',
     rappel: 'Obtenir une démo', conf: 'Confidentialité', souci: 'La connexion a été coupée.', encore: 'Réessayer', formulaire: 'utiliser le formulaire', ou: ' ou ', masquer: 'Masquer l’invitation', choix: 'Réponses suggérées',
     titre: 'Votre démo gratuite', texte: 'On vous recontacte dans un délai de 24 h ouvrables.', nom: 'Nom', entreprise: 'Entreprise', opt: '(facultatif)', tel: 'Téléphone', courriel: 'Courriel', auChoix: '(ou téléphone, au choix)',
     accord: 'J’accepte que Stony Automation, qui offre Calvoi, utilise ces renseignements et cette discussion pour me recontacter. ', politique: 'Politique de confidentialité', ok: 'Demander ma démo', envoi: 'Envoi…', tard: 'Plus tard'
@@ -33,10 +33,11 @@ window.calvoiChat = (cfg, api) => {
   const zone = el('textarea', { rows: '1', maxlength: '1000', placeholder: T.ecrire, 'aria-label': T.ecrire, enterkeyhint: 'send' });
   const envoi = el('button.c-envoi', { type: 'submit', 'aria-label': T.envoyer, disabled: true }, trait('M12 19V5M5.500 11.500 12 5l6.500 6.500'));
   const rappel = el('button.c-rappel', { type: 'button', onclick: () => { S.contact = true; sauver(); peindre(); } }, T.rappel);
-  const onde = el('div.c-onde', { 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(() => el('i')));
+  const A = window.calvoiAvatar, moi = el('button.c-moi', { type: 'button', 'aria-label': T.grimace, title: T.grimace, onclick: () => A.grimace() }, A.creer());
+  A.vivant(cfg.grimaces !== false);
   const panneau = el('section.c-chat', { role: 'dialog', 'aria-label': cfg.nom, hidden: true },
-    el('div.c-tete', {}, onde, el('div', {}, el('b', {}, cfg.nom), el('small', {}, T.sous)),
-      el('button', { type: 'button', 'aria-label': T.neuf, title: T.neuf, onclick: () => { generation++; attente = false; S = neuve(); sauver(); peindre(); viser(); } }, trait('M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500')),
+    el('div.c-tete', {}, moi, el('div', {}, el('b', {}, cfg.nom), el('small', {}, T.sous)),
+      el('button', { type: 'button', 'aria-label': T.neuf, title: T.neuf, onclick: () => { generation++; attente = false; S = neuve(); sauver(); peindre(); viser(); A.mine(); A.mine('clin', 1200); } }, trait('M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500')),
       el('button', { type: 'button', 'aria-label': T.fermer, title: T.fermer, onclick: () => fermer() }, trait(X))),
     fil, el('div.c-bas', {}, el('form.c-saisie', { onsubmit: e => { e.preventDefault(); envoyer(zone.value); } }, zone, envoi), el('div.c-pied', {}, rappel, el('a', privee(), T.conf))));
   document.body.append(panneau);
@@ -47,7 +48,6 @@ window.calvoiChat = (cfg, api) => {
   const ajuster = () => { zone.style.height = '40px'; zone.style.height = Math.min(120, zone.scrollHeight) + 'px'; envoi.disabled = attente || S.fini || !zone.value.trim(); };
   function peindre() {
     fil.replaceChildren(...S.fil.map(m => el('div.c-msg.' + m.r, {}, m.t)));
-    onde.classList.toggle('vit', attente);
     if (attente) fil.append(el('div.c-attente', { 'aria-label': T.attente }, el('i'), el('i'), el('i')));
     else if (S.contact && !S.donne) fil.append(formulaire());
     else if (S.choix.length && !S.fini) fil.append(el('div.c-choix', { role: 'group', 'aria-label': T.choix }, S.choix.map(c => el('button', { type: 'button', onclick: () => envoyer(c) }, c))));
@@ -68,16 +68,16 @@ window.calvoiChat = (cfg, api) => {
   async function envoyer(texte, reprise) {
     texte = String(texte || '').trim(); if (!texte || attente || S.fini) return;
     if (!reprise) { S.fil.push({ r: 'v', t: texte }); zone.value = ''; ajuster(); }
-    attente = true; S.choix = []; S.contact = false; const g = generation; peindre(); viser();
+    attente = true; S.choix = []; S.contact = false; const g = generation; peindre(); viser(); A.mine('pense');
     try {
       const r = await appel('message', { texte }); if (g !== generation) return;
       attente = false; S.fil.push({ r: 'b', t: r.reponse });
       Object.assign(S, { id: r.id, jeton: r.jeton, choix: r.choix || [], contact: !!r.contact, fini: !!r.fini, saisi: { ...S.saisi, ...r.prerempli } });
-      sauver(); peindre();
+      sauver(); peindre(); A.mine(); A.mine('content', 1600);
     } catch (e) {
       if (g !== generation) return;
       attente = false; if (e.statut === 403 || e.statut === 410) S.id = S.jeton = '';
-      sauver(); peindre(); souci(e.message, e.reprise ? () => envoyer(texte, true) : null);
+      sauver(); peindre(); A.mine(); A.mine('desole', 4000); souci(e.message, e.reprise ? () => envoyer(texte, true) : null);
     }
   }
   function formulaire() {
@@ -88,7 +88,7 @@ window.calvoiChat = (cfg, api) => {
       S.saisi = { nom: v.nom.value, entreprise: v.entreprise.value, telephone: v.telephone.value, courriel: v.courriel.value };
       try {
         const r = await appel('contact', { ...S.saisi, consentement: v.accord.checked }); if (g !== generation) return;
-        S.fil.push({ r: 'b', t: r.reponse }); Object.assign(S, { id: r.id, jeton: r.jeton, donne: true, contact: false, choix: [], saisi: {} }); sauver(); peindre(); viser();
+        S.fil.push({ r: 'b', t: r.reponse }); Object.assign(S, { id: r.id, jeton: r.jeton, donne: true, contact: false, choix: [], saisi: {} }); sauver(); peindre(); viser(); A.mine('content', 2600);
       } catch (x) { if (g !== generation) return; err.textContent = x.message; err.hidden = false; ok.disabled = false; ok.textContent = T.ok; }
     } },
       el('h3', {}, T.titre), el('p', {}, T.texte),
@@ -98,12 +98,13 @@ window.calvoiChat = (cfg, api) => {
       el('div.c-actions', {}, ok, el('button', { type: 'button', onclick: () => { S.contact = false; sauver(); peindre(); viser(); } }, T.tard)));
     return f;
   }
-  zone.addEventListener('input', ajuster);
+  // Quand le visiteur écrit, les yeux regardent son texte.
+  zone.addEventListener('input', () => { ajuster(); const b = zone.getBoundingClientRect(); A.regarder(b.left + Math.min(b.width, 20 + zone.value.length * 8), b.top + 20); });
   zone.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); envoyer(zone.value); } });
 
   const cacher = () => { if (invite) { invite.remove(); invite = null; } garder(CLE + '-invite', 1); };
-  function ouvrir() { if (ouvert) return; ouvert = true; cacher(); panneau.hidden = false; bulle.hidden = true; peindre(); viser(); }
-  function fermer() { ouvert = false; panneau.hidden = true; bulle.hidden = false; bulle.focus({ preventScroll: true }); }
+  function ouvrir() { if (ouvert) return; ouvert = true; cacher(); panneau.hidden = false; bulle.hidden = true; peindre(); viser(); if (!attente) A.mine('content', 1300); else A.relancer(); }
+  function fermer() { ouvert = false; panneau.hidden = true; bulle.hidden = false; bulle.focus({ preventScroll: true }); A.relancer(); }
   panneau.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } });
   bulle.removeAttribute('data-demande'); bulle.setAttribute('aria-label', T.ouvrir); bulle.addEventListener('click', ouvrir);
 
@@ -111,6 +112,6 @@ window.calvoiChat = (cfg, api) => {
   if (cfg.invitation && !lire(CLE + '-invite') && S.fil.length < 2) setTimeout(() => {
     if (ouvert || document.querySelector('dialog[open]')) return;
     invite = el('div.c-invite', {}, el('button', { type: 'button', onclick: ouvrir }, cfg.invitation), el('button', { type: 'button', 'aria-label': T.masquer, onclick: cacher }, trait(X)));
-    document.body.append(invite);
+    document.body.append(invite); A.mine('clin', 1500);
   }, 12000);
 };

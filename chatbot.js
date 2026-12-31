@@ -165,7 +165,7 @@ function cbReglages() {
       ${champ('nom', 'Nom de l’assistant', 40)}${champ('accueil', 'Message d’accueil', 400, '', 1)}
       <div class="cb-lab">Boutons de départ</div><div class="cb-2">${[0, 1, 2, 3].map(i => `<input data-cb-sug="${i}" maxlength="60" aria-label="Bouton ${i + 1}" placeholder="Bouton ${i + 1}" value="${esc(d.suggestions[i] || '')}">`).join('')}</div>
       <label class="cb-check"><input type="checkbox" data-cb-b="inviter" ${d.inviter ? 'checked' : ''}> Afficher une invitation après 12 secondes, une fois par visite</label>
-      ${calvoi ? '' : `<label class="cb-check"><input type="checkbox" data-cb-b="grimaces" ${d.grimaces ? 'checked' : ''}> L’avatar fait des grimaces de temps en temps</label>`}
+      <label class="cb-check"><input type="checkbox" data-cb-b="grimaces" ${d.grimaces ? 'checked' : ''}> L’avatar fait des grimaces de temps en temps</label>
       ${champ('invitation', 'Texte de l’invitation', 160)}${champ('fin', 'Message après les coordonnées', 300, '{prenom} est remplacé par le prénom du visiteur.', 1)}</section>
     <section class="card"><h3>Comment il répond</h3>
       <div class="cb-modes">${[['ia', 'Avec l’IA', 'Il comprend le besoin, répond aux questions et classe la demande. Utilise tes tokens.'], ['guide', 'Questions fixes', 'Il pose tes questions une par une, sans IA et sans coût.']].map(([k, t, s]) => `<label class="cb-mode"><input type="radio" name="cb-mode" value="${k}" data-cb-mode ${d.mode === k ? 'checked' : ''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</div>

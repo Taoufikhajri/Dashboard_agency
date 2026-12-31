@@ -32,7 +32,7 @@ const CALVOI = {
     suggestions: ['Oui, trop souvent', 'Je veux une démo', 'Combien ça coûte?', 'Comment ça marche?'],
     invitation: 'Vous manquez des appels? Je peux vous montrer comment Calvoi y répond.',
     inviter: true,
-    grimaces: false,
+    grimaces: true,
     fin: 'Merci {prenom}! On vous recontacte dans un délai de 24 h ouvrables pour votre démo.',
     mode: 'ia',
     modele: 'gpt-6-astra',
