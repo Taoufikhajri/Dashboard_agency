@@ -219,7 +219,7 @@
     .desk-bar span { font-family: Outfit; font-size: 15px; font-weight: 600; color: #F5F3EF; } .desk-bar small { font-size: 12px; color: #9AA5B1; }
     .desk-body { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
     .desk-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .desk-kpis div { background: #1A232B; border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.05); }
+    .desk-kpis div { display: flex; flex-direction: column; justify-content: space-between; background: #1A232B; border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.05); }
     .desk-kpis small { display: block; font-size: 12px; line-height: 1.35; color: #9AA5B1; margin-bottom: 4px; }
     .desk-kpis b { font-family: Outfit; font-size: 24px; line-height: 1.2; color: #fff; white-space: nowrap; }
     .desk-flow { display: flex; align-items: stretch; gap: 6px; }
@@ -399,22 +399,23 @@
         <ul class="hero-ticks"><li>30 minutes</li><li>Sans engagement</li><li>En Mauricie ou en visio</li></ul>
       </div>
       <div class="desk reveal" aria-label="Aperçu d’un tableau de bord automatisé (exemple)">
-        <div class="desk-bar"><span>Tableau de bord</span><small>Exemple fictif</small></div>
+        <div class="desk-bar"><span>Votre semaine</span><small>Exemple fictif</small></div>
         <div class="desk-body">
           <div class="desk-kpis">
-            <div><small>Heures récupérées</small><b data-count="7.5" data-suffix=" h/sem.">0</b></div>
-            <div><small>Appels rappelés</small><b data-count="100" data-suffix=" %">0</b></div>
-            <div><small>Soumissions</small><b data-count="3" data-prefix="× ">0</b></div>
+            <div><small>Soumissions envoyées</small><b data-count="8">0</b></div>
+            <div><small>Bons de travail classés</small><b data-count="23">0</b></div>
+            <div><small>Appels et courriels suivis</small><b data-count="31">0</b></div>
           </div>
           <div class="desk-flow">
-            <div class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l5 5M20 4l-5 5"/><path d="M6 4h3l1.6 4.2-2 1.5a12 12 0 0 0 5.7 5.7l1.5-2L20 15v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4 6.2A2 2 0 0 1 6 4z"/></svg>Appel manqué</div><div class="arrow"></div>
-            <div class="node ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>Réponse en 30&nbsp;s</div><div class="arrow"></div>
-            <div class="node ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>Rendez&#8209;vous fixé</div>
+            <div class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2.5h4l1-2.5h5"/></svg>Demande reçue</div><div class="arrow"></div>
+            <div class="node ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>Document préparé</div><div class="arrow"></div>
+            <div class="node ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 12l3 3 5-6"/></svg>Vous approuvez</div>
           </div>
           <div class="desk-list">
-            <div><span class="st ok"></span>Soumission · Toiture, Trois&#8209;Rivières<em>Envoyée</em></div>
-            <div><span class="st ok"></span>Relance du client après 3 jours<em>Envoyée</em></div>
-            <div><span class="st wip"></span>Rapport d’entretien<em>En rédaction</em></div>
+            <div><span class="st ok"></span>Soumission de toiture<em>Envoyée</em></div>
+            <div><span class="st ok"></span>Bon de travail, usine<em>Classé</em></div>
+            <div><span class="st ok"></span>Bon de livraison, transport<em>Classé</em></div>
+            <div><span class="st wip"></span>Relance de facture, bureau<em>À approuver</em></div>
           </div>
         </div>
       </div>
